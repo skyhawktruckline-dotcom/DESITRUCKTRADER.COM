@@ -1,0 +1,88 @@
+import { useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router";
+import { Heart, Menu, Plus, Truck, UserRound } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+
+type Props = { savedCount?: number; onSaved?: () => void };
+
+export function MarketplaceHeader({ savedCount = 0, onSaved }: Props) {
+  const [open, setOpen] = useState(false);
+  const { user, isAuthenticated } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const goSection = (id: string) => {
+    setOpen(false);
+    if (location.pathname === "/") {
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    } else {
+      navigate(`/#${id}`);
+    }
+  };
+
+  const saved = () => {
+    setOpen(false);
+    if (onSaved) onSaved();
+    else if (!isAuthenticated) navigate("/login");
+    else navigate("/#inventory");
+  };
+
+  const account = () => {
+    setOpen(false);
+    navigate(isAuthenticated ? "/dashboard" : "/login");
+  };
+
+  return (
+    <header className="site-header">
+      <Link to="/" className="brand" aria-label="Desi Truck Trader home">
+        <Truck aria-hidden="true" />
+        <span>DESI <strong>TRUCK TRADER</strong></span>
+      </Link>
+
+      <nav className="desktop-nav" aria-label="Main navigation">
+        <button type="button" onClick={() => goSection("inventory")}>Browse</button>
+        <button type="button" onClick={() => goSection("how-it-works")}>How it works</button>
+        <button type="button" onClick={() => goSection("pricing")}>Pricing</button>
+      </nav>
+
+      <div className="header-actions">
+        <button type="button" className="saved-link desktop-only" onClick={saved} aria-label={`Saved listings, ${savedCount} items`}>
+          <Heart size={18} aria-hidden="true" />
+          <span>Saved</span>
+          {isAuthenticated && savedCount > 0 && <span className="saved-count">{savedCount}</span>}
+        </button>
+        <button type="button" className="account-link desktop-only" onClick={account}>
+          <UserRound size={18} aria-hidden="true" />
+          <span>{isAuthenticated ? user?.name || "My account" : "Sign in"}</span>
+        </button>
+        <Link to="/post" className="post-button desktop-only"><Plus size={18} /> Post a listing</Link>
+
+        <Sheet open={open} onOpenChange={setOpen}>
+          <SheetTrigger asChild>
+            <button type="button" className="mobile-menu-button" aria-label="Open menu"><Menu /></button>
+          </SheetTrigger>
+          <SheetContent className="mobile-menu" side="right" aria-describedby={undefined}>
+            <SheetHeader>
+              <SheetTitle className="mobile-menu-title">DESI TRUCK TRADER</SheetTitle>
+            </SheetHeader>
+            <nav className="mobile-nav" aria-label="Mobile navigation">
+              <button type="button" onClick={() => goSection("inventory")}>Browse inventory</button>
+              <button type="button" onClick={() => goSection("how-it-works")}>How it works</button>
+              <button type="button" onClick={() => goSection("pricing")}>Pricing <span>$0.99/week</span></button>
+              <button type="button" onClick={saved}>Saved listings <span>{savedCount}</span></button>
+              <button type="button" onClick={account}>{isAuthenticated ? "My dashboard" : "Sign in"}</button>
+              <Link to="/post" className="mobile-post" onClick={() => setOpen(false)}><Plus /> Post a listing</Link>
+            </nav>
+          </SheetContent>
+        </Sheet>
+      </div>
+    </header>
+  );
+}

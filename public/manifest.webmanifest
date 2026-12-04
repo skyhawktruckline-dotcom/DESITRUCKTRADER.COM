@@ -1,0 +1,13 @@
+{
+  "name": "Desi Truck Trader",
+  "short_name": "DT Trader",
+  "description": "Trucks, vehicles, machinery and commercial equipment marketplace.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fbfcff",
+  "theme_color": "#01102e",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
