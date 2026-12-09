@@ -13,10 +13,16 @@ export async function signSessionToken(userId: number): Promise<string> {
 }
 
 export async function verifySessionToken(token: string): Promise<number | null> {
+  return (await verifySessionClaims(token))?.userId ?? null;
+}
+
+/** Like verifySessionToken, but also returns the issued-at time (seconds), used to cut off sessions after a password reset. */
+export async function verifySessionClaims(token: string): Promise<{ userId: number; issuedAt: number } | null> {
   try {
     const { payload } = await jose.jwtVerify(token, secret(), { algorithms: [algorithm] });
     const userId = Number(payload.sub);
-    return Number.isSafeInteger(userId) && userId > 0 ? userId : null;
+    if (!Number.isSafeInteger(userId) || userId <= 0) return null;
+    return { userId, issuedAt: typeof payload.iat === "number" ? payload.iat : 0 };
   } catch {
     return null;
   }

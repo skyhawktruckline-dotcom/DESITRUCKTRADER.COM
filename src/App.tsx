@@ -1,6 +1,8 @@
 import { Routes, Route } from 'react-router'
 import Home from './pages/Home'
 import Login from "./pages/Login"
+import ForgotPassword from "./pages/ForgotPassword"
+import ResetPassword from "./pages/ResetPassword"
 import NotFound from "./pages/NotFound"
 import PostListing from "./pages/PostListing"
 import Dashboard from "./pages/Dashboard"
@@ -15,6 +17,8 @@ export default function App() {
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/post" element={<PostListing />} />
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/privacy" element={<PrivacyPolicy />} />

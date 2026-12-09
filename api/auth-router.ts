@@ -9,6 +9,8 @@ import { createRouter, publicQuery } from "./middleware";
 import { clearSessionCookie, sessionCookie } from "./lib/auth";
 import { signSessionToken } from "./lib/session";
 import { env } from "./lib/env";
+import { consumeResetToken, isResetTokenValid, issueResetToken, requestEmailLimiter, requestIpLimiter, resetIpLimiter } from "./lib/password-reset";
+import { clientIp } from "./lib/ratelimit";
 
 const credentials = z.object({
   email: z.string().trim().email().max(320).transform((email) => email.toLowerCase()),
@@ -35,6 +37,14 @@ async function createSession(ctx: { req: Request; resHeaders: Headers }, user: U
   return publicUser(user);
 }
 
+const resetPassword = z.object({
+  token: z.string().max(200),
+  password: credentials.shape.password,
+});
+
+const TOO_MANY = "Too many attempts. Please wait a while and try again.";
+const RESET_FAILED = "This reset link is invalid or has expired. Request a new one.";
+
 export const authRouter = createRouter({
   me: publicQuery.query(({ ctx }) => ctx.user ? publicUser(ctx.user) : null),
 
@@ -55,6 +65,28 @@ export const authRouter = createRouter({
     }
     await getDb().update(users).set({ lastSignInAt: new Date() }).where(eq(users.id, user.id));
     return createSession(ctx, user);
+  }),
+
+  // Always answers the same way, whether or not an account exists, so it can't be used to find accounts.
+  requestPasswordReset: publicQuery.input(z.object({ email: credentials.shape.email })).mutation(({ ctx, input }) => {
+    const ip = clientIp(ctx.req.headers);
+    if (!requestIpLimiter.hit(ip) || !requestEmailLimiter.hit(input.email)) {
+      throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: TOO_MANY });
+    }
+    // Work continues after the reply so the response time is the same for every email.
+    void issueResetToken(input.email, ip);
+    return { ok: true };
+  }),
+
+  checkResetToken: publicQuery.input(z.object({ token: z.string().max(200) })).query(async ({ ctx, input }) => {
+    if (!resetIpLimiter.hit(clientIp(ctx.req.headers))) throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: TOO_MANY });
+    return { valid: await isResetTokenValid(input.token) };
+  }),
+
+  resetPassword: publicQuery.input(resetPassword).mutation(async ({ ctx, input }) => {
+    if (!resetIpLimiter.hit(clientIp(ctx.req.headers))) throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: TOO_MANY });
+    if (!(await consumeResetToken(input.token, input.password))) throw new TRPCError({ code: "BAD_REQUEST", message: RESET_FAILED });
+    return { success: true };
   }),
 
   logout: publicQuery.mutation(({ ctx }) => {

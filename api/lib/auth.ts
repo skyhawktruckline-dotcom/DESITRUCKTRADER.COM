@@ -4,14 +4,16 @@ import { Session } from "@contracts/constants";
 import { users, type User } from "@db/schema";
 import { getDb } from "../queries/connection";
 import { env } from "./env";
-import { verifySessionToken } from "./session";
+import { verifySessionClaims } from "./session";
 
 export async function authenticateRequest(headers: Headers): Promise<User | undefined> {
   const token = cookie.parse(headers.get("cookie") ?? "")[Session.cookieName];
   if (!token) return undefined;
-  const userId = await verifySessionToken(token);
-  if (!userId) return undefined;
-  const [user] = await getDb().select().from(users).where(eq(users.id, userId)).limit(1);
+  const claims = await verifySessionClaims(token);
+  if (!claims) return undefined;
+  const [user] = await getDb().select().from(users).where(eq(users.id, claims.userId)).limit(1);
+  // A password reset ends every session issued before it.
+  if (user?.passwordChangedAt && claims.issuedAt < Math.floor(user.passwordChangedAt.getTime() / 1000)) return undefined;
   return user;
 }
 
