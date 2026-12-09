@@ -120,9 +120,8 @@ const sections: LegalSection[] = [
       <>
         <p>Questions about privacy? Want to see, fix or delete your information? Get in touch:</p>
         <ul>
-        <li><strong>Privacy Officer:</strong> Sage Dhillon</li>
         <li><strong>Email:</strong> <a href="mailto:privacy@desitrucktrader.com">privacy@desitrucktrader.com</a></li>
-        <li><strong>Mailing address:</strong> 3005-13685 102 Avenue, Surrey, BC V3T 0S2</li>
+        <li>All rights reserved. Desi Truck Trader.</li>
         </ul>
       </>
     ),
