@@ -843,3 +843,5 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .desiloads-action { flex-direction: column; }
   .desiloads-button { width: 100%; }
 }
+
+.vin-strip-link { color: inherit; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }

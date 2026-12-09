@@ -37,7 +37,7 @@ export function VinCheckStrip() {
         <div className="vin-strip-copy">
           <span className="mono-label">AUTOTRACE</span>
           <h2 id="vin-check-title">Free VIN Check by AutoTrace</h2>
-          <p>Run a free VIN check on any truck before you buy.</p>
+          <p>Run a free VIN check on any truck before you buy. <a className="vin-strip-link" href="https://autotrace.ca" target="_blank" rel="noopener noreferrer">Visit AutoTrace <span aria-hidden="true">↗</span></a></p>
         </div>
         <form className="vin-strip-form" onSubmit={onSubmit} noValidate>
           <label className="sr-only" htmlFor={inputId}>Vehicle identification number (VIN)</label>
