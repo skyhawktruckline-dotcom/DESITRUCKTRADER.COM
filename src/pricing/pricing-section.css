@@ -9,7 +9,7 @@
     --dtt-accent: #f59e0b;      /* saffron */
     --dtt-accent-2: #ffb547;
     --dtt-accent-deep: #d97706;
-    --dtt-ok: #34d399;
+    --dtt-ok: #ffb547; /* saffron (was green #34d399) */
     box-sizing: border-box;
     background:
       radial-gradient(900px 400px at 80% -10%, rgba(245, 158, 11, 0.14), transparent 60%),
@@ -73,7 +73,7 @@
   #pricing [hidden] { display: none !important; }
   #pricing .dtt-currency { font-size: 13px; color: var(--dtt-muted); margin: 0 0 22px; }
   #pricing .dtt-trial {
-    display: inline-block; font-size: 14px; font-weight: 700; color: #06281b;
+    display: inline-block; font-size: 14px; font-weight: 700; color: #1a1205;
     background: var(--dtt-ok); border-radius: 999px; padding: 4px 12px; margin: 0 0 10px;
   }
   #pricing .dtt-fine { font-size: 13px; color: var(--dtt-muted); text-align: center; margin: 10px 0 0; }
@@ -158,7 +158,7 @@
   #pricing .dtt-compare-price small { font-size: 14px; font-weight: 600; color: var(--dtt-muted); }
   #pricing .dtt-compare-item--us .dtt-compare-price { color: var(--dtt-accent-2); }
   #pricing .dtt-compare-trial {
-    display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 700; color: #06281b;
+    display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 700; color: #1a1205;
     background: var(--dtt-ok); border-radius: 999px; padding: 3px 12px;
   }
   #pricing .dtt-compare-note { text-align: center; font-size: 13px; color: var(--dtt-muted); margin: 12px 0 0; }

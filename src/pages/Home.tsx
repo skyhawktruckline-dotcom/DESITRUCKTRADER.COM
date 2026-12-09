@@ -26,6 +26,7 @@ import { FeaturedBanner } from "@/components/FeaturedBanner";
 import { PricingSection } from "@/components/PricingSection";
 import { SiteFooter } from "@/components/SiteFooter";
 import { PromoTiers } from "@/components/PromoTiers";
+import { VinCheckStrip } from "@/components/VinCheckStrip";
 import { FilterPanel, FilterCascade, type FilterState } from "@/components/FilterPanel";
 import { withGroup } from "@/filterState";
 import { VehicleGroupTabs } from "@/components/VehicleGroupSelector";
@@ -268,6 +269,8 @@ export default function Home() {
           <div><ShieldCheck aria-hidden="true" /><h2 id="safety-title">Trade smart.<br />Stay safe.</h2></div>
           <div className="safety-tips"><p><FileCheck2 />Inspect the vehicle or equipment and verify ownership documents before paying.</p><p><MapPin />Meet in a safe public place and never send a deposit to an unverified seller.</p><p><Truck />Desi Truck Trader does not inspect, own or guarantee listed items.</p></div>
         </section>
+
+        <VinCheckStrip />
       </main>
 
       <SiteFooter />
