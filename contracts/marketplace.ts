@@ -15,6 +15,12 @@ export type ListingView = {
   ownerId: number | null;
   title: string;
   category: CategoryId;
+  /** Top-level group: "commercial-trucks" (default for all older listings), "cars-light" or "motorcycles". */
+  vehicleGroup?: "commercial-trucks" | "cars-light" | "motorcycles";
+  // Set on owner/admin views only: whether the one-time commercial truck listing fee is due/paid/not required.
+  feeStatus?: "not-required" | "due" | "paid";
+  /** Body/vehicle type id for Cars & Light Vehicles (e.g. "suv", "sedan") and Motorcycles (e.g. "cruiser"); null for commercial trucks. */
+  bodyType?: string | null;
   year: number;
   make: string;
   model: string;
@@ -28,15 +34,19 @@ export type ListingView = {
   sellerPhone: string | null;
   status: "pending" | "active" | "sold";
   featured: boolean;
+  featuredUntil?: Date | null;
+  country: string; // "CA" | "US"
+  region: string | null;
   sampleImage: string | null;
   createdAt: Date;
   expiresAt: Date | null;
   imageUrls: string[];
 };
 
-export const formatPrice = (price: number) =>
-  new Intl.NumberFormat("en-CA", {
+// Listing prices are in the listing country's currency (CAD for Canada, USD for the United States).
+export const formatPrice = (price: number, country: string | null | undefined = "CA") =>
+  new Intl.NumberFormat(country === "US" ? "en-US" : "en-CA", {
     style: "currency",
-    currency: "CAD",
+    currency: country === "US" ? "USD" : "CAD",
     maximumFractionDigits: 0,
   }).format(price);

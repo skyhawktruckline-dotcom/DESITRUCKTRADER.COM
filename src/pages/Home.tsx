@@ -22,13 +22,18 @@ import { MarketplaceHeader } from "@/components/MarketplaceHeader";
 import { ListingCard } from "@/components/ListingCard";
 import { ListingDetails } from "@/components/ListingDetails";
 import { FeaturedCarousel } from "@/components/FeaturedCarousel";
-import { FilterPanel, type FilterState } from "@/components/FilterPanel";
+import { PricingSection } from "@/components/PricingSection";
+import { FilterPanel, FilterCascade, type FilterState } from "@/components/FilterPanel";
+import { withGroup } from "@/filterState";
+import { VehicleGroupTabs } from "@/components/VehicleGroupSelector";
+import { groupOfListing, CARS_LIGHT_CATEGORY, type VehicleGroupId } from "@/carCategories";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { trpc } from "@/providers/trpc";
 import { useAuth } from "@/hooks/useAuth";
+import { useCountry } from "@/hooks/useCountry";
 import { categories, type ListingView } from "@contracts/marketplace";
 
-const emptyFilters: FilterState = { category: "all", maxPrice: "", location: "", condition: "" };
+const emptyFilters: FilterState = { category: "all", maxPrice: "", location: "", region: "", condition: "", group: "all", bodyType: "", make: "", model: "" };
 const categoryIcons = [CircleEllipsis, Truck, CarFront, BusFront, Tractor, Warehouse, Construction];
 
 export default function Home() {
@@ -43,7 +48,9 @@ export default function Home() {
   const location = useLocation();
   const utils = trpc.useUtils();
   const { isAuthenticated } = useAuth();
-  const listingsQuery = trpc.listings.list.useQuery();
+  const [country] = useCountry();
+  // The server filters by the chosen country; the state/province filter is applied below so switching it is instant.
+  const listingsQuery = trpc.listings.list.useQuery({ country });
   const favoritesQuery = trpc.listings.favoriteIds.useQuery(undefined, { enabled: isAuthenticated, retry: false });
   const toggleFavorite = trpc.listings.toggleFavorite.useMutation({
     onSuccess: () => utils.listings.favoriteIds.invalidate(),
@@ -82,6 +89,25 @@ export default function Home() {
     }
   }, [location.hash, listings]);
 
+  // Deep links from the header: /?group=commercial-trucks, /?group=cars-light or /?group=motorcycles (applied once per URL change).
+  const [appliedSearch, setAppliedSearch] = useState("");
+  if (location.search !== appliedSearch) {
+    setAppliedSearch(location.search);
+    const group = new URLSearchParams(location.search).get("group");
+    if (group === "commercial-trucks" || group === "cars-light" || group === "motorcycles") {
+      setFilters(withGroup(emptyFilters, group));
+      setQuery("");
+      setSavedOnly(false);
+    }
+  }
+
+  // Changing country clears the state/province (it belongs to the old country).
+  const [appliedCountry, setAppliedCountry] = useState(country);
+  if (country !== appliedCountry) {
+    setAppliedCountry(country);
+    setFilters((current) => ({ ...current, region: "" }));
+  }
+
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
     const locationNeedle = filters.location.trim().toLowerCase();
@@ -90,7 +116,12 @@ export default function Home() {
       const searchable = `${item.title} ${item.make} ${item.model} ${item.location} ${item.category}`.toLowerCase();
       return (!needle || searchable.includes(needle)) &&
         (filters.category === "all" || item.category === filters.category) &&
+        (filters.group === "all" || groupOfListing(item) === filters.group) &&
+        (!filters.bodyType || item.bodyType === filters.bodyType) &&
+        (!filters.make || item.make.toLowerCase() === filters.make.toLowerCase()) &&
+        (!filters.model || item.model.toLowerCase().includes(filters.model.toLowerCase())) &&
         item.price <= maxPrice &&
+        (!filters.region || item.region === filters.region) &&
         (!locationNeedle || item.location.toLowerCase().includes(locationNeedle)) &&
         (!filters.condition || item.condition === filters.condition) &&
         (!savedOnly || favoriteIds.includes(item.id));
@@ -110,7 +141,7 @@ export default function Home() {
     scrollToInventory();
   };
   const chooseCategory = (id: string) => {
-    setFilters({ ...emptyFilters, category: id });
+    setFilters(id === CARS_LIGHT_CATEGORY ? withGroup(emptyFilters, "cars-light") : { ...emptyFilters, group: "commercial-trucks", category: id });
     setSavedOnly(false);
     scrollToInventory();
   };
@@ -145,14 +176,18 @@ export default function Home() {
         <section className="hero" aria-labelledby="hero-title">
           <div className="hero-grid-bg" aria-hidden="true" />
           <div className="hero-inner">
-            <div className="hero-status"><span className="status-dot" /> Canada-wide marketplace <span>POST FOR $0.99 / WEEK</span></div>
+            <div className="hero-status"><span className="status-dot" /> Canada-wide marketplace <span>FREE LISTINGS FOR PRIVATE SELLERS</span></div>
             <h1 id="hero-title">TRUCKS. VEHICLES.<br /><span>MACHINERY.</span></h1>
             <div className="hero-lower">
               <div className="hero-search-zone">
                 <p>From the daily drive to the heavy haul.<br />Find it. Sell it. Get moving.</p>
-                <form className="hero-search" onSubmit={search}>
+                <div className="hero-vehicle-picker">
+                  <VehicleGroupTabs variant="dark" allowAll value={filters.group as VehicleGroupId | "all"} onChange={(group) => setFilters(withGroup(filters, group))} />
+                  <FilterCascade filters={filters} onChange={setFilters} idPrefix="hero" variant="dark" />
+                </div>
+                <form className={`hero-search${filters.group === "all" ? "" : " hero-search-compact"}`} onSubmit={search}>
                   <label className="hero-query"><Search size={21} aria-hidden="true" /><span className="sr-only">Search inventory</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Make, model or keyword" /></label>
-                  <label className="hero-category"><span className="sr-only">Category</span><select value={filters.category} onChange={(e) => setFilters({ ...filters, category: e.target.value })}>{categories.map((category) => <option value={category.id} key={category.id}>{category.shortLabel}</option>)}</select><ChevronDown size={17} aria-hidden="true" /></label>
+                  {filters.group === "all" && <label className="hero-category"><span className="sr-only">Category</span><select value={filters.category} onChange={(e) => setFilters({ ...filters, category: e.target.value })}>{categories.map((category) => <option value={category.id} key={category.id}>{category.shortLabel}</option>)}</select><ChevronDown size={17} aria-hidden="true" /></label>}
                   <button type="submit" aria-label="Search listings"><ArrowRight /></button>
                 </form>
                 <div className="hero-proof"><span><Check size={16} /> All vehicle types</span><span><Check size={16} /> Heavy equipment</span><span><Check size={16} /> Commercial</span></div>
@@ -179,7 +214,7 @@ export default function Home() {
           <div className="category-ledger">
             {categories.slice(1).map((category, index) => {
               const Icon = categoryIcons[index + 1];
-              const count = listings.filter((item) => item.category === category.id).length;
+              const count = listings.filter((item) => item.category === category.id && groupOfListing(item) !== "motorcycles").length;
               return <button type="button" key={category.id} onClick={() => chooseCategory(category.id)}><Icon aria-hidden="true" /><span>{category.shortLabel}</span><small>{String(count).padStart(2, "0")} listings</small><ArrowRight aria-hidden="true" /></button>;
             })}
           </div>
@@ -212,18 +247,15 @@ export default function Home() {
         </section>
 
         <section className="how-section" id="how-it-works" aria-labelledby="how-title">
-          <div className="how-intro"><span className="mono-label">SELLER'S ROUTE</span><h2 id="how-title">Your listing.<br />Live in three steps.</h2><p>No complicated packages. One affordable weekly listing for any vehicle or piece of equipment.</p></div>
+          <div className="how-intro"><span className="mono-label">SELLER'S ROUTE</span><h2 id="how-title">Your listing.<br />Live in three steps.</h2><p>No complicated packages. Private sellers list any vehicle or piece of equipment for free; dealers get an unlimited plan.</p></div>
           <div className="steps-ledger">
             <div><span>01</span><div><h3>Create your ad</h3><p>Choose a category, add the details and upload up to 8 clear photos.</p></div></div>
-            <div><span>02</span><div><h3>Choose your placement</h3><p>A standard listing is C$0.99 for 7 days, or choose featured placement for the rotating main-page spotlight.</p></div></div>
+            <div><span>02</span><div><h3>Choose your placement</h3><p>Listings are free. Add an optional featured boost for the top of search results and the main-page spotlight.</p></div></div>
             <div><span>03</span><div><h3>Connect with buyers</h3><p>Receive enquiries and manage your active or sold listings from your dashboard.</p></div></div>
           </div>
         </section>
 
-        <section className="pricing-section" id="pricing" aria-labelledby="pricing-title">
-          <div className="pricing-main"><span className="mono-label">STANDARD LISTING / FEATURED UPGRADE AVAILABLE</span><h2 id="pricing-title"><sup>C$</sup>0.99<small>/ week</small></h2><p>Truck, car, van, machine or commercial equipment—if you’re selling it, your listing belongs here.</p><Link to="/post" className="mint-button">Post your listing <ArrowRight /></Link></div>
-          <div className="pricing-details"><h3>Everything you need to sell</h3><ul><li><Check />7 days of marketplace visibility</li><li><Check />Up to 8 photos per listing</li><li><Check />Direct buyer enquiries</li><li><Check />Seller dashboard and sold status</li><li><Check />Optional featured main-page rotation: C$4.99 by default</li></ul><p className="billing-note"><strong>Simple billing:</strong> Pay securely through Stripe Checkout for one 7-day listing. Standard is C$0.99; featured placement is C$4.99 by default. No automatic renewal; the owner reviews paid ads before activation.</p></div>
-        </section>
+        <PricingSection />
 
         <section className="safety-section" id="safety" aria-labelledby="safety-title">
           <div><ShieldCheck aria-hidden="true" /><h2 id="safety-title">Trade smart.<br />Stay safe.</h2></div>
@@ -233,7 +265,7 @@ export default function Home() {
 
       <footer className="site-footer">
         <div className="footer-brand"><Truck /><strong>DESI TRUCK TRADER</strong><p>Trucks, vehicles and machinery.<br />All in one place.</p></div>
-        <div className="footer-links"><strong>Marketplace</strong><a href="#inventory">Browse inventory</a><Link to="/post">Post a listing</Link><a href="#pricing">Weekly pricing</a></div>
+        <div className="footer-links"><strong>Marketplace</strong><a href="#inventory">Browse inventory</a><Link to="/post">Post a listing</Link><a href="#pricing">Pricing</a></div>
         <div className="footer-links"><strong>Information</strong><a href="#how-it-works">How it works</a><a href="#safety">Buying safely</a><Link to="/dashboard">Seller dashboard</Link></div>
         <div className="footer-bottom"><span>© 2026 DESITRUCKTRADER.COM</span><span>PRICES IN CANADIAN DOLLARS</span></div>
       </footer>

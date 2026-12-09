@@ -87,7 +87,7 @@ export function FeaturedCarousel({ listings, onOpen }: Props) {
           <div key={current.id} className="featured-copy-enter">
             <p className="featured-category">{current.category.replace("-", " / ")}</p>
             <h3>{current.title}</h3>
-            <strong className="featured-price">{formatPrice(current.price)}</strong>
+            <strong className="featured-price">{formatPrice(current.price, current.country)}</strong>
             <p className="featured-meta">{current.usage} <span>·</span> <MapPin size={15} /> {current.location}</p>
             <p className="featured-seller">Advertised by <strong>{current.sellerName}</strong></p>
             <button type="button" className="mint-button" onClick={() => onOpen(current)}>View this listing <ArrowRight /></button>

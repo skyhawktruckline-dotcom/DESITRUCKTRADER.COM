@@ -34,9 +34,11 @@ Open the application service → **Variables** and add:
 | `ADMIN_EMAILS` | Your own email address, lowercase |
 | `ADMIN_REGISTRATION_CODE` | A private, one-time owner setup code you invent |
 | `SEED_SAMPLE_LISTINGS` | `false` for an empty live launch; `true` only if you want the eight sample ads |
-| `FEATURED_LISTING_PRICE_CENTS` | `499` = C$4.99 for a rotating main-page featured ad; standard ads remain C$0.99 |
 | `STRIPE_SECRET_KEY` | Leave blank until Stripe setup below |
 | `STRIPE_WEBHOOK_SECRET` | Leave blank until Stripe setup below |
+| `STRIPE_PRICE_DEALER_UNLIMITED` | Optional. A Stripe Price id for Dealer Unlimited (C$99/month recurring, CAD). Leave blank to use the price built into the code |
+| `STRIPE_PRICE_DEALER_UNLIMITED_US` / `STRIPE_PRICE_FEATURED_DEALER_US` | Optional. USD versions (recurring monthly, USD) of the two Price ids above, used for US checkouts. Blank = the inline USD price in `contracts/pricing.ts`, which is a **placeholder** until you confirm US prices |
+| `STRIPE_PRICE_FEATURED_DEALER` | Optional. A **separate** Stripe Price id for the Featured Dealer add-on (C$99/month recurring, CAD). Leave blank to use the price built into the code |
 
 Railway supplies `PORT`; no manual value is needed.
 
@@ -59,17 +61,17 @@ A person who knows only your email cannot become an administrator. Without the c
 3. Copy the **test secret API key** into Railway's private `STRIPE_SECRET_KEY` variable.
 4. In Stripe → **Developers → Webhooks**, add an endpoint:
    - `https://YOUR-RAILWAY-DOMAIN/api/stripe/webhook`
-   - Listen for **`checkout.session.completed`**.
+   - Listen for **`checkout.session.completed`**, **`customer.subscription.created`**, **`customer.subscription.updated`** and **`customer.subscription.deleted`**.
 5. Copy that endpoint's **signing secret** into Railway's `STRIPE_WEBHOOK_SECRET` variable.
-6. Redeploy. Create a seller listing, upload a photo, and continue to Stripe Checkout.
-7. Use only Stripe's official test-card flow in test mode. Test both a **Standard C$0.99** ad and a **Featured** ad. After checkout, confirm that the listing changes to **Fee paid**. Sign in as the owner and choose **Activate for 7 days**. A paid featured ad should rotate in **In the spotlight** on the main page.
+6. Redeploy. Post a **Cars & Light Vehicles** listing (free) and a **Commercial Trucks** listing (opens a C$29.90 Stripe Checkout). After the truck fee is paid, confirm the dashboard shows "Listing fee paid. Awaiting owner review", then activate both as the owner (each runs 30 days; the truck listing cannot be activated before the fee is confirmed by the webhook). Then buy a **15-day boost** from the dashboard and start the **Dealer Unlimited** 7-day trial.
+7. Use only Stripe's official test-card flow in test mode. After the boost checkout, confirm the listing shows "Featured until …". After the trial checkout, confirm the dealer panel shows status **trialing**, then add **Featured Dealer** (a separate C$99/month subscription).
 8. Confirm that the ad appears publicly and that buyer enquiries reach the seller dashboard.
 
-A browser success redirect alone does not activate a paid listing. The application records payment only after a valid signed Stripe webhook.
+A browser success redirect alone changes nothing. Boosts and subscriptions are recorded only after a valid signed Stripe webhook. To let dealers cancel, enable the **Customer portal** in Stripe (Settings → Billing → Customer portal).
 
 ### Switch to real payments
 
-After the complete test succeeds, repeat the setup with Stripe **live** credentials and a live webhook endpoint. Replace both Railway secrets and redeploy. Make one authorized low-value live test only when you are ready. Stripe's processing fees and any applicable taxes are separate from the C$0.99 listing price.
+After the complete test succeeds, repeat the setup with Stripe **live** credentials and a live webhook endpoint. Replace both Railway secrets and redeploy. Make one authorized low-value live test only when you are ready. Stripe's processing fees and any applicable taxes are separate from the plan prices. GST/HST is only added at checkout if you enable Stripe Tax; the app does not enable it for you.
 
 ## 6. Connect the GoDaddy domain
 

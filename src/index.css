@@ -112,6 +112,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .brand strong { font-weight: 800; }
 .desktop-nav, .desktop-only { display: none; }
 .header-actions { display: flex; align-items: center; gap: 8px; }
+.country-selector { display: inline-flex; border: 1px solid oklch(0.99 0.004 250 / 0.3); border-radius: 6px; padding: 2px; }
+.country-selector button { min-height: 34px; border: 0; border-radius: 4px; background: transparent; color: var(--primitive-paper); padding: 0 10px; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
+.country-selector button.is-active { background: var(--color-accent); color: var(--primitive-ink); }
+.country-selector button:focus-visible { outline: 2px solid var(--primitive-paper); outline-offset: 1px; }
+.country-notice { margin: 8px 0 0; border-left: 3px solid var(--color-accent); background: oklch(0.96 0.03 90); color: var(--primitive-ink); padding: 8px 12px; font-size: 0.8rem; }
 .mobile-menu-button {
   display: inline-flex;
   width: 48px;
@@ -227,6 +232,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .filter-heading button { min-height: 44px; border: 0; background: transparent; color: var(--color-muted); padding: 0; font-size: 0.78rem; text-decoration: underline; }
 .filter-group { display: flex; flex-direction: column; gap: 9px; margin: 0; border: 0; border-bottom: 1px solid var(--color-line); padding: 20px 0; }
 .filter-group legend, .filter-group > label { margin-bottom: 8px; color: var(--primitive-navy); font-size: 0.76rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+.filter-sublabel { margin-top: 6px; color: var(--color-muted); font-size: 0.74rem; font-weight: 700; }
 .radio-row { display: flex; min-height: 36px; align-items: center; gap: 10px; color: var(--color-muted); cursor: pointer; font-size: 0.9rem; }
 .radio-row input { width: 17px; height: 17px; accent-color: var(--primitive-navy); }
 .radio-row:has(input:checked) { color: var(--primitive-navy); font-weight: 700; }
@@ -373,7 +379,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .category-picker > div { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
 .category-picker label { display: flex; min-height: 50px; align-items: center; justify-content: space-between; gap: 8px; border: 1px solid var(--color-line); border-radius: 5px; padding: 10px 12px; cursor: pointer; }
 .category-picker label.selected { border-color: var(--primitive-navy); background: var(--primitive-navy); color: var(--primitive-paper); }
-.category-picker input { position: absolute; opacity: 0; pointer-events: none; }
+.post-form-panel .category-picker input { position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); opacity: 0; pointer-events: none; }
 .category-picker label:has(input:focus-visible) { outline: 3px solid var(--color-accent); outline-offset: 3px; }
 .category-picker svg { display: none; width: 17px; }
 .category-picker label.selected svg { display: block; color: var(--color-accent); }
@@ -394,6 +400,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .input-prefix { position: relative; }
 .input-prefix > span { position: absolute; top: 50%; left: 12px; z-index: 1; transform: translateY(-50%); font-weight: 400; }
 .input-prefix input { padding-left: 28px; }
+.usage-input { display: grid; grid-template-columns: minmax(0, 1fr) minmax(140px, 0.8fr); gap: 8px; }
+.usage-input select { cursor: pointer; }
 .photo-upload { margin-bottom: 24px; border: 1px dashed var(--color-muted); border-radius: 8px; background: var(--color-surface); padding: 18px; }
 .photo-upload > label { display: flex; min-height: 110px; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; cursor: pointer; }
 .photo-upload > label > svg { width: 28px; height: 28px; }
@@ -426,8 +434,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .back-button svg, .logout-button svg { width: 18px; }
 .post-summary { border: 1px solid var(--primitive-navy); border-radius: 10px; background: var(--primitive-navy); color: var(--primitive-paper); padding: 24px; }
 .post-summary .mono-label { color: var(--color-accent); }
-.summary-price { margin: 20px 0; font-family: "Noto Sans Mono", monospace; font-size: 3.6rem; font-weight: 700; letter-spacing: -0.08em; line-height: 1; }
-.summary-price sup { font-size: 0.3em; vertical-align: top; }
+.summary-price { margin: 20px 0; font-family: "Noto Sans Mono", monospace; font-size: 3.6rem; white-space: nowrap; font-weight: 700; letter-spacing: -0.08em; line-height: 1; }
+.summary-price-text { font-size: 2.3rem; letter-spacing: -0.04em; }
+.summary-price sup { font-size: 0.3em; vertical-align: top; margin-right: 4px; letter-spacing: 0; }
 .summary-price small { font-size: 0.2em; letter-spacing: 0; }
 .post-summary ul { display: flex; flex-direction: column; gap: 10px; padding: 0; list-style: none; font-size: 0.82rem; }
 .post-summary li { display: flex; align-items: center; gap: 8px; }
@@ -581,6 +590,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .dashboard-stats { max-width: 800px; }
 }
 
+/* Three vehicle-group links in the header: keep brand, nav items and action buttons on one line. */
+.brand, .desktop-nav button, .saved-link, .account-link, .post-button { white-space: nowrap; }
+.brand { flex-shrink: 0; }
+@media (min-width: 1024px) and (max-width: 1359px) {
+  .site-header { gap: 10px; padding-right: 20px; padding-left: 20px; }
+  .desktop-nav button, .account-link, .saved-link { padding: 0 7px; }
+  .header-actions { gap: 4px; }
+}
+
 @media (min-width: 1280px) {
   .listing-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .inventory-layout { grid-template-columns: 240px minmax(0, 1fr); gap: 44px; }
@@ -659,3 +677,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .ticker-track { animation: none; }
   .hero-visual > img { transform: none !important; }
 }
+
+/* Dealer plan panel + boost buttons (dashboard) */
+.dealer-panel { margin-bottom: 24px; }
+.dealer-panel p { margin: 8px 0; }
+.boost-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Post-listing boost upsell */
+.submission-success .upsell { margin: 24px 0; }
+.submission-success .upsell h2 { margin: 0 0 6px; font-size: 1.15rem; }
+.launch-disclosure.fee-notice { border-color: var(--color-accent, currentColor); }
