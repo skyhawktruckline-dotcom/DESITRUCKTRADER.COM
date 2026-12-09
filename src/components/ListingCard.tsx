@@ -1,5 +1,6 @@
 import { Heart, MapPin, Truck } from "lucide-react";
-import { categories, formatPrice, type ListingView } from "@contracts/marketplace";
+import { categories, type ListingView } from "@contracts/marketplace";
+import { ListingPrice } from "@/components/ListingPrice";
 import { carTypeLabel } from "@/carCategories";
 import { motorcycleTypeLabel } from "@/motorcycleCategories";
 
@@ -38,7 +39,7 @@ export function ListingCard({ listing, saved, onSave, onOpen }: Props) {
       </div>
       <div className="listing-card-body">
         <div className="listing-price-row">
-          <strong className="listing-price">{formatPrice(listing.price, listing.country)}</strong>
+          <ListingPrice listing={listing} className="listing-price" />
           <span className="lot-number">DT-{String(listing.id).padStart(4, "0")}</span>
         </div>
         <button type="button" className="listing-title" onClick={() => onOpen(listing)}>{listing.title}</button>

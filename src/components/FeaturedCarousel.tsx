@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, MapPin, Pause, Play } from "lucide-react";
 import { formatPrice, type ListingView } from "@contracts/marketplace";
+import { ListingPrice } from "@/components/ListingPrice";
+import { useListingPricesUnlocked } from "@/hooks/useListingPriceGate";
 
 type Props = { listings: ListingView[]; onOpen: (listing: ListingView) => void };
 
 export function FeaturedCarousel({ listings, onOpen }: Props) {
   const featured = useMemo(() => listings.filter((listing) => listing.featured), [listings]);
   const [index, setIndex] = useState(0);
+  const pricesUnlocked = useListingPricesUnlocked();
   const [manualPause, setManualPause] = useState(false);
   const [interacting, setInteracting] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -87,7 +90,7 @@ export function FeaturedCarousel({ listings, onOpen }: Props) {
           <div key={current.id} className="featured-copy-enter">
             <p className="featured-category">{current.category.replace("-", " / ")}</p>
             <h3>{current.title}</h3>
-            <strong className="featured-price">{formatPrice(current.price, current.country)}</strong>
+            <ListingPrice listing={current} className="featured-price" />
             <p className="featured-meta">{current.usage} <span>·</span> <MapPin size={15} /> {current.location}</p>
             <p className="featured-seller">Advertised by <strong>{current.sellerName}</strong></p>
             <button type="button" className="mint-button" onClick={() => onOpen(current)}>View this listing <ArrowRight /></button>
@@ -102,7 +105,7 @@ export function FeaturedCarousel({ listings, onOpen }: Props) {
         </div>
       </div>
 
-      {featured.length > 1 && <div className="featured-queue" aria-label="Choose a featured listing">{featured.map((listing, itemIndex) => <button type="button" key={listing.id} className={itemIndex === index ? "active" : ""} onClick={() => setIndex(itemIndex)} aria-current={itemIndex === index ? "true" : undefined}><span>{String(itemIndex + 1).padStart(2, "0")}</span><strong>{listing.make} {listing.model}</strong><small>{formatPrice(listing.price)}</small></button>)}</div>}
+      {featured.length > 1 && <div className="featured-queue" aria-label="Choose a featured listing">{featured.map((listing, itemIndex) => <button type="button" key={listing.id} className={itemIndex === index ? "active" : ""} onClick={() => setIndex(itemIndex)} aria-current={itemIndex === index ? "true" : undefined}><span>{String(itemIndex + 1).padStart(2, "0")}</span><strong>{listing.make} {listing.model}</strong><small>{pricesUnlocked ? formatPrice(listing.price, listing.country) : `${listing.year} · ${listing.location}`}</small></button>)}</div>}
     </section>
   );
 }

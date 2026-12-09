@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { Link, useLocation, useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import {
   ArrowRight,
   BusFront,
@@ -22,7 +22,10 @@ import { MarketplaceHeader } from "@/components/MarketplaceHeader";
 import { ListingCard } from "@/components/ListingCard";
 import { ListingDetails } from "@/components/ListingDetails";
 import { FeaturedCarousel } from "@/components/FeaturedCarousel";
+import { FeaturedBanner } from "@/components/FeaturedBanner";
 import { PricingSection } from "@/components/PricingSection";
+import { SiteFooter } from "@/components/SiteFooter";
+import { PromoTiers } from "@/components/PromoTiers";
 import { FilterPanel, FilterCascade, type FilterState } from "@/components/FilterPanel";
 import { withGroup } from "@/filterState";
 import { VehicleGroupTabs } from "@/components/VehicleGroupSelector";
@@ -173,14 +176,16 @@ export default function Home() {
       <MarketplaceHeader savedCount={favoriteIds.length} onSaved={showSaved} />
 
       <main>
+        <FeaturedBanner listings={listings} onOpen={setSelected} />
+
         <section className="hero" aria-labelledby="hero-title">
           <div className="hero-grid-bg" aria-hidden="true" />
           <div className="hero-inner">
-            <div className="hero-status"><span className="status-dot" /> Canada-wide marketplace <span>FREE LISTINGS FOR PRIVATE SELLERS</span></div>
+            <div className="hero-status"><span className="status-dot" /> {country === "US" ? "Nationwide across the US" : "Canada-wide marketplace"} <span>{country === "US" ? "ALL 50 STATES · PRICES IN USD" : "ALL PROVINCES · PRICES IN CAD"}</span></div>
             <h1 id="hero-title">TRUCKS. VEHICLES.<br /><span>MACHINERY.</span></h1>
             <div className="hero-lower">
               <div className="hero-search-zone">
-                <p>From the daily drive to the heavy haul.<br />Find it. Sell it. Get moving.</p>
+                <p>From the daily drive and the weekend ride to the heavy haul{country === "US" ? ", coast to coast" : ", from BC to the Maritimes"}.<br />Find it. Sell it. Get moving.</p>
                 <div className="hero-vehicle-picker">
                   <VehicleGroupTabs variant="dark" allowAll value={filters.group as VehicleGroupId | "all"} onChange={(group) => setFilters(withGroup(filters, group))} />
                   <FilterCascade filters={filters} onChange={setFilters} idPrefix="hero" variant="dark" />
@@ -190,7 +195,7 @@ export default function Home() {
                   {filters.group === "all" && <label className="hero-category"><span className="sr-only">Category</span><select value={filters.category} onChange={(e) => setFilters({ ...filters, category: e.target.value })}>{categories.map((category) => <option value={category.id} key={category.id}>{category.shortLabel}</option>)}</select><ChevronDown size={17} aria-hidden="true" /></label>}
                   <button type="submit" aria-label="Search listings"><ArrowRight /></button>
                 </form>
-                <div className="hero-proof"><span><Check size={16} /> All vehicle types</span><span><Check size={16} /> Heavy equipment</span><span><Check size={16} /> Commercial</span></div>
+                <div className="hero-proof"><span><Check size={16} /> Commercial trucks</span><span><Check size={16} /> Cars &amp; light vehicles</span><span><Check size={16} /> Motorcycles</span><span><Check size={16} /> Parts &amp; services</span></div>
               </div>
               <div className="hero-visual">
                 <img ref={heroImage} src="/images/hero-semi.webp" alt="Red long-haul semi truck" fetchPriority="high" />
@@ -202,8 +207,8 @@ export default function Home() {
 
         <div className="ticker" aria-label="Marketplace categories">
           <div className="ticker-track">
-            <span>SEMI TRUCKS</span><i /> <span>PICKUPS</span><i /> <span>CARS & SUVs</span><i /> <span>CARGO VANS</span><i /> <span>EXCAVATORS</span><i /> <span>COMMERCIAL EQUIPMENT</span><i />
-            <span aria-hidden="true">SEMI TRUCKS</span><i aria-hidden="true" /> <span aria-hidden="true">PICKUPS</span><i aria-hidden="true" /> <span aria-hidden="true">CARS & SUVs</span><i aria-hidden="true" /> <span aria-hidden="true">CARGO VANS</span><i aria-hidden="true" /> <span aria-hidden="true">EXCAVATORS</span><i aria-hidden="true" /> <span aria-hidden="true">COMMERCIAL EQUIPMENT</span><i aria-hidden="true" />
+            <span>SEMI TRUCKS</span><i /> <span>PICKUPS</span><i /> <span>CARS & SUVs</span><i /> <span>MOTORCYCLES</span><i /> <span>CARGO VANS</span><i /> <span>EXCAVATORS</span><i /> <span>COMMERCIAL EQUIPMENT</span><i />
+            <span aria-hidden="true">SEMI TRUCKS</span><i aria-hidden="true" /> <span aria-hidden="true">PICKUPS</span><i aria-hidden="true" /> <span aria-hidden="true">CARS & SUVs</span><i aria-hidden="true" /> <span aria-hidden="true">MOTORCYCLES</span><i aria-hidden="true" /> <span aria-hidden="true">CARGO VANS</span><i aria-hidden="true" /> <span aria-hidden="true">EXCAVATORS</span><i aria-hidden="true" /> <span aria-hidden="true">COMMERCIAL EQUIPMENT</span><i aria-hidden="true" />
           </div>
         </div>
 
@@ -247,13 +252,15 @@ export default function Home() {
         </section>
 
         <section className="how-section" id="how-it-works" aria-labelledby="how-title">
-          <div className="how-intro"><span className="mono-label">SELLER'S ROUTE</span><h2 id="how-title">Your listing.<br />Live in three steps.</h2><p>No complicated packages. Private sellers list any vehicle or piece of equipment for free; dealers get an unlimited plan.</p></div>
+          <div className="how-intro"><span className="mono-label">SELLER'S ROUTE</span><h2 id="how-title">Your listing.<br />Live in three steps.</h2><p>No complicated packages. Cars, light vehicles and motorcycles list free; commercial trucks have a small listing fee; dealers get an unlimited plan.</p></div>
           <div className="steps-ledger">
             <div><span>01</span><div><h3>Create your ad</h3><p>Choose a category, add the details and upload up to 8 clear photos.</p></div></div>
-            <div><span>02</span><div><h3>Choose your placement</h3><p>Listings are free. Add an optional featured boost for the top of search results and the main-page spotlight.</p></div></div>
+            <div><span>02</span><div><h3>Choose your placement</h3><p>Add an optional promotion: featured in search, the front-page banner, or both.</p></div></div>
             <div><span>03</span><div><h3>Connect with buyers</h3><p>Receive enquiries and manage your active or sold listings from your dashboard.</p></div></div>
           </div>
         </section>
+
+        <PromoTiers />
 
         <PricingSection />
 
@@ -263,12 +270,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="site-footer">
-        <div className="footer-brand"><Truck /><strong>DESI TRUCK TRADER</strong><p>Trucks, vehicles and machinery.<br />All in one place.</p></div>
-        <div className="footer-links"><strong>Marketplace</strong><a href="#inventory">Browse inventory</a><Link to="/post">Post a listing</Link><a href="#pricing">Pricing</a></div>
-        <div className="footer-links"><strong>Information</strong><a href="#how-it-works">How it works</a><a href="#safety">Buying safely</a><Link to="/dashboard">Seller dashboard</Link></div>
-        <div className="footer-bottom"><span>© 2026 DESITRUCKTRADER.COM</span><span>PRICES IN CANADIAN DOLLARS</span></div>
-      </footer>
+      <SiteFooter />
 
       <Dialog open={Boolean(selected)} onOpenChange={(open) => !open && setSelected(null)}>
         <DialogContent className="listing-dialog" showCloseButton>

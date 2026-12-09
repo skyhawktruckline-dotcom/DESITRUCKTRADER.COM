@@ -2,17 +2,18 @@ import Stripe from "stripe";
 import type { Context } from "hono";
 import { eq } from "drizzle-orm";
 import { getDb } from "./queries/connection";
-import { dealerSubscriptions, listingBoosts, listingPayments, listings } from "@db/schema";
+import { dealerSubscriptions, listingBoosts, listingPayments, listingPromotions, listings } from "@db/schema";
 import { env } from "./lib/env";
-import { BOOST_PLANS, TRUCK_LISTING_FEE, getPricing, type BoostPlanId, type SubscriptionKind } from "@contracts/pricing";
+import { BOOST_PLANS, PROMO_PLANS, TRUCK_LISTING_FEE, getPricing, type BoostPlanId, type PromoTier, type SubscriptionKind } from "@contracts/pricing";
 import { asCountry } from "@contracts/regions";
 
-const KINDS: SubscriptionKind[] = ["dealer-unlimited", "featured-dealer"];
+const KINDS: SubscriptionKind[] = ["dealer-unlimited", "featured-dealer", "business-storefront"];
 const toDate = (seconds?: number | null) => (seconds ? new Date(seconds * 1000) : null);
 
 async function upsertSubscription(userId: number, kind: SubscriptionKind, sub: Stripe.Subscription, sessionId?: string) {
   // The billing period end moved onto the subscription item in newer Stripe API versions; read either place.
-  const periodEnd = (sub as any).current_period_end ?? (sub.items?.data?.[0] as any)?.current_period_end;
+  type WithPeriodEnd = { current_period_end?: number | null };
+  const periodEnd = (sub as unknown as WithPeriodEnd).current_period_end ?? (sub.items?.data?.[0] as unknown as WithPeriodEnd | undefined)?.current_period_end;
   const values = {
     userId,
     kind,
@@ -24,6 +25,8 @@ async function upsertSubscription(userId: number, kind: SubscriptionKind, sub: S
     currentPeriodEnd: toDate(periodEnd),
     cancelAtPeriodEnd: Boolean(sub.cancel_at_period_end),
     country: asCountry(sub.metadata?.country),
+    // Read from the Stripe price itself (yearly Dealer Unlimited), falling back to the checkout metadata.
+    billingInterval: (sub.items?.data?.[0]?.price?.recurring?.interval ?? sub.metadata?.interval) === "year" ? "year" : "month",
   };
   await getDb().insert(dealerSubscriptions).values(values).onDuplicateKeyUpdate({
     set: { ...values, stripeCheckoutSessionId: sessionId ?? undefined },
@@ -88,6 +91,37 @@ async function handleCheckoutCompleted(stripe: Stripe, session: Stripe.Checkout.
     if (!(listing.featured && !listing.featuredUntil)) {
       await getDb().update(listings).set({ featured: true, featuredUntil: new Date(base + plan.days * 86_400_000) }).where(eq(listings.id, listingId));
     }
+    return;
+  }
+
+  if (kind === "promo") {
+    // One-week Standard / Banner / Premium promotion. Verified against the stored row and the listing's country price table.
+    const listingId = Number(session.metadata?.listingId ?? session.client_reference_id);
+    if (!Number.isSafeInteger(listingId) || session.payment_status !== "paid") return;
+    const [promo] = await getDb().select().from(listingPromotions).where(eq(listingPromotions.stripeCheckoutSessionId, session.id)).limit(1);
+    if (!promo || promo.status === "paid") return; // unknown session, or webhook retry
+    const tier = promo.tier as PromoTier;
+    const plan = PROMO_PLANS[tier];
+    const [listing] = await getDb().select().from(listings).where(eq(listings.id, listingId)).limit(1);
+    if (!listing || !plan) return;
+    const price = getPricing(listing.country);
+    if (
+      promo.listingId !== listingId || promo.ownerId !== Number(session.metadata?.ownerId) ||
+      promo.amount !== session.amount_total || price.promoCents[tier] !== session.amount_total ||
+      session.currency !== price.currency || promo.currency !== price.currency
+    ) return;
+    const now = Date.now();
+    const extend = (until: Date | null) => new Date((until && until.getTime() > now ? until.getTime() : now) + promo.days * 86_400_000);
+    await getDb().update(listingPromotions).set({
+      status: "paid",
+      stripePaymentIntentId: typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id,
+      paidAt: new Date(),
+    }).where(eq(listingPromotions.id, promo.id));
+    const update: { featured?: boolean; featuredUntil?: Date; bannerUntil?: Date } = {};
+    // Never shorten a permanent (NULL featuredUntil) owner feature.
+    if (plan.featured && !(listing.featured && !listing.featuredUntil)) Object.assign(update, { featured: true, featuredUntil: extend(listing.featuredUntil) });
+    if (plan.banner) update.bannerUntil = extend(listing.bannerUntil);
+    if (Object.keys(update).length) await getDb().update(listings).set(update).where(eq(listings.id, listingId));
     return;
   }
 

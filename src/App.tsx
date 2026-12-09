@@ -4,6 +4,11 @@ import Login from "./pages/Login"
 import NotFound from "./pages/NotFound"
 import PostListing from "./pages/PostListing"
 import Dashboard from "./pages/Dashboard"
+import PrivacyPolicy from "./pages/PrivacyPolicy"
+import TermsOfUse from "./pages/TermsOfUse"
+import PartsDirectory from "./pages/PartsDirectory"
+import BusinessStorefront from "./pages/BusinessStorefront"
+import Advertise from "./pages/Advertise"
 
 export default function App() {
   return (
@@ -12,6 +17,11 @@ export default function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/post" element={<PostListing />} />
       <Route path="/dashboard" element={<Dashboard />} />
+      <Route path="/privacy" element={<PrivacyPolicy />} />
+      <Route path="/terms" element={<TermsOfUse />} />
+      <Route path="/parts" element={<PartsDirectory />} />
+      <Route path="/business/:slug" element={<BusinessStorefront />} />
+      <Route path="/advertise" element={<Advertise />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   )

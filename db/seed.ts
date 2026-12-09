@@ -1,5 +1,5 @@
 import { getDb } from "../api/queries/connection";
-import { listings } from "./schema";
+import { businessProfiles, listings } from "./schema";
 
 // Sample listings (including four motorcycles: two Canadian, two US). Most are Canadian (prices in CAD); three are US listings (prices in USD) so country filtering can be demoed.
 const samples = [
@@ -18,11 +18,23 @@ const samples = [
   { title: "2019 BMW R 1250 GS Adventure", category: "other", vehicleGroup: "motorcycles", bodyType: "adventure-dual-sport", year: 2019, make: "BMW", model: "R 1250 GS Adventure", price: 18500, usage: "21,000 km", location: "Seattle, WA", country: "US", region: "WA", condition: "used", description: "Adventure motorcycle with panniers, crash bars and heated grips. Sample launch listing.", sellerName: "Demo Seller", sellerEmail: "demo@example.com", sellerPhone: null, status: "active", featured: false },
 ] as const;
 
+// Clearly marked sample storefronts for the Parts & Services directory (shown with a "Sample" label, no owner).
+const sampleStorefronts = [
+  { slug: "sample-surrey-truck-tires", name: "Surrey Truck Tires (sample)", businessType: "tire-shop", tagline: "Commercial and passenger tires, mobile service", description: "Sample storefront. New and retread commercial tires, alignments and 24/7 mobile roadside tire service for fleets and owner-operators.", services: "Steer, drive and trailer tires\nAlignments and balancing\n24/7 mobile tire service", phone: "604-555-0142", email: "tires@example.com", website: null, address: "Surrey, BC", city: "Surrey", country: "CA", region: "BC", sample: true },
+  { slug: "sample-brampton-heavy-parts", name: "Brampton Heavy Parts (sample)", businessType: "parts-store", tagline: "Truck and trailer parts, same-day pickup", description: "Sample storefront. OEM and aftermarket parts for Freightliner, Peterbilt, Kenworth, Volvo and International trucks, plus trailer parts.", services: "Brakes and air systems\nLighting and electrical\nFilters and fluids", phone: "905-555-0177", email: "parts@example.com", website: null, address: "Brampton, ON", city: "Brampton", country: "CA", region: "ON", sample: true },
+  { slug: "sample-fresno-diesel-repair", name: "Fresno Diesel Repair (sample)", businessType: "repair-shop", tagline: "Diesel engine, DPF and reefer repair", description: "Sample storefront. Full-service diesel repair for class 8 trucks, DPF cleaning, DOT inspections and reefer unit service.", services: "Engine diagnostics\nDPF cleaning\nDOT inspections", phone: "559-555-0190", email: "service@example.com", website: null, address: "Fresno, CA", city: "Fresno", country: "US", region: "CA", sample: true },
+] as const;
+
 export async function seedMarketplace() {
   const db = getDb();
   const existing = await db.select().from(listings).limit(1);
   if (!existing.length) {
     await db.insert(listings).values(samples.map((sample) => ({ ...sample })));
     console.log("Added the clearly marked sample listings.");
+  }
+  const existingBusiness = await db.select().from(businessProfiles).limit(1);
+  if (!existingBusiness.length) {
+    await db.insert(businessProfiles).values(sampleStorefronts.map((sample) => ({ ...sample })));
+    console.log("Added sample Parts & Services storefronts.");
   }
 }

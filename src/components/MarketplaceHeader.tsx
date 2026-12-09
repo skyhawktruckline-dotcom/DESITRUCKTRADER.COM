@@ -54,11 +54,11 @@ export function MarketplaceHeader({ savedCount = 0, onSaved }: Props) {
       </Link>
 
       <nav className="desktop-nav" aria-label="Main navigation">
-        <button type="button" onClick={() => goSection("inventory")}>Browse</button>
+        <button type="button" className="nav-browse" onClick={() => goSection("inventory")}>Browse</button>
         <button type="button" onClick={() => goGroup("commercial-trucks")}>Commercial Trucks</button>
         <button type="button" onClick={() => goGroup("cars-light")}>Cars &amp; Light Vehicles</button>
         <button type="button" onClick={() => goGroup("motorcycles")}>Motorcycles</button>
-        <button type="button" onClick={() => goSection("how-it-works")}>How it works</button>
+        <Link to="/parts" className={location.pathname.startsWith("/parts") || location.pathname.startsWith("/business") ? "is-current" : undefined}>Parts &amp; Services</Link>
         <button type="button" onClick={() => goSection("pricing")}>Pricing</button>
       </nav>
 
@@ -88,6 +88,8 @@ export function MarketplaceHeader({ savedCount = 0, onSaved }: Props) {
               <button type="button" onClick={() => goGroup("commercial-trucks")}>Commercial Trucks</button>
               <button type="button" onClick={() => goGroup("cars-light")}>Cars &amp; Light Vehicles</button>
               <button type="button" onClick={() => goGroup("motorcycles")}>Motorcycles</button>
+              <Link to="/parts" onClick={() => setOpen(false)}>Parts &amp; Services</Link>
+              <Link to="/advertise" onClick={() => setOpen(false)}>Advertise your business</Link>
               <button type="button" onClick={() => goSection("how-it-works")}>How it works</button>
               <button type="button" onClick={() => goSection("pricing")}>Pricing</button>
               <button type="button" onClick={saved}>Saved listings <span>{savedCount}</span></button>
