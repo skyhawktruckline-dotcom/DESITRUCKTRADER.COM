@@ -1,0 +1,1 @@
+ALTER TABLE `listings` MODIFY COLUMN `vehicleGroup` enum('commercial-trucks','cars-light','motorcycles') NOT NULL DEFAULT 'commercial-trucks';

@@ -40,12 +40,20 @@ export const listings = mysqlTable(
       "commercial",
       "other",
     ]).notNull(),
+    // Top-level group. Backward compatible: every existing row defaults to commercial-trucks
+    // (migration 0002 moves existing "cars-suvs" rows to cars-light). bodyType is only set for cars-light.
+    // "motorcycles" (migration 0004): free for private sellers like cars-light; motorcycles store category "other" and bodyType = motorcycle type.
+    vehicleGroup: mysqlEnum("vehicleGroup", ["commercial-trucks", "cars-light", "motorcycles"]).default("commercial-trucks").notNull(),
+    bodyType: varchar("bodyType", { length: 30 }),
     year: int("year").notNull(),
     make: varchar("make", { length: 80 }).notNull(),
     model: varchar("model", { length: 120 }).notNull(),
     price: int("price").notNull(),
     usage: varchar("usage", { length: 60 }).notNull(),
     location: varchar("location", { length: 120 }).notNull(),
+    // Country ("CA" | "US", default CA) and 2-letter state/province code (ON, BC, TX, ...). `location` stays the free-text city line.
+    country: varchar("country", { length: 2 }).default("CA").notNull(),
+    region: varchar("region", { length: 2 }),
     condition: mysqlEnum("condition", ["used", "new", "certified"]).default("used").notNull(),
     description: text("description").notNull(),
     sellerName: varchar("sellerName", { length: 120 }).notNull(),
@@ -53,6 +61,8 @@ export const listings = mysqlTable(
     sellerPhone: varchar("sellerPhone", { length: 40 }),
     status: mysqlEnum("status", ["pending", "active", "sold"]).default("pending").notNull(),
     featured: boolean("featured").default(false).notNull(),
+    // Set by a paid boost. A featured listing with a NULL featuredUntil is an owner/sample feature and never lapses.
+    featuredUntil: timestamp("featuredUntil"),
     sampleImage: varchar("sampleImage", { length: 255 }),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     expiresAt: timestamp("expiresAt"),
@@ -60,6 +70,7 @@ export const listings = mysqlTable(
   (table) => ({
     statusIdx: index("listings_status_idx").on(table.status),
     ownerIdx: index("listings_owner_idx").on(table.ownerId),
+    countryRegionIdx: index("listings_country_region_idx").on(table.country, table.region),
   }),
 );
 
@@ -118,6 +129,78 @@ export const listingPayments = mysqlTable(
   },
   (table) => ({
     ownerIdx: index("payments_owner_idx").on(table.ownerId),
+  }),
+);
+
+// Paid, optional "boost" (featured placement) for a listing: 15, 30 or 60 days.
+export const listingBoosts = mysqlTable(
+  "listing_boosts",
+  {
+    id: serial("id").primaryKey(),
+    listingId: bigint("listingId", { mode: "number", unsigned: true }).notNull(),
+    ownerId: bigint("ownerId", { mode: "number", unsigned: true }).notNull(),
+    plan: varchar("plan", { length: 20 }).notNull(),
+    days: int("days").notNull(),
+    stripeCheckoutSessionId: varchar("stripeCheckoutSessionId", { length: 255 }).notNull().unique(),
+    stripePaymentIntentId: varchar("stripePaymentIntentId", { length: 255 }),
+    amount: int("amount").notNull(),
+    currency: varchar("currency", { length: 3 }).notNull(),
+    status: mysqlEnum("status", ["pending", "paid", "refunded"]).default("pending").notNull(),
+    paidAt: timestamp("paidAt"),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+  },
+  (table) => ({
+    listingIdx: index("boosts_listing_idx").on(table.listingId),
+    ownerIdx: index("boosts_owner_idx").on(table.ownerId),
+  }),
+);
+
+// Recurring monthly Stripe subscriptions, one row per user per kind:
+//   "dealer-unlimited": 7-day trial, then C$99/month
+//   "featured-dealer":  C$99/month add-on, only for active Dealer Unlimited members
+export const dealerSubscriptions = mysqlTable(
+  "dealer_subscriptions",
+  {
+    id: serial("id").primaryKey(),
+    userId: bigint("userId", { mode: "number", unsigned: true }).notNull(),
+    kind: varchar("kind", { length: 30 }).notNull(),
+    // Country the subscription was started for ("CA" | "US"); decides the currency. Featured Dealer always follows the dealer plan's country
+    // because a Stripe customer cannot hold subscriptions in two currencies.
+    country: varchar("country", { length: 2 }).default("CA").notNull(),
+    stripeCustomerId: varchar("stripeCustomerId", { length: 255 }),
+    stripeSubscriptionId: varchar("stripeSubscriptionId", { length: 255 }).unique(),
+    stripeCheckoutSessionId: varchar("stripeCheckoutSessionId", { length: 255 }),
+    // Stripe subscription status: trialing, active, past_due, canceled, unpaid, incomplete, ...
+    status: varchar("status", { length: 30 }).default("pending").notNull(),
+    trialEnd: timestamp("trialEnd"),
+    currentPeriodEnd: timestamp("currentPeriodEnd"),
+    cancelAtPeriodEnd: boolean("cancelAtPeriodEnd").default(false).notNull(),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt")
+      .defaultNow()
+      .notNull()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => ({
+    userKindUnique: uniqueIndex("dealer_subs_user_kind").on(table.userId, table.kind),
+  }),
+);
+
+// Pricing-gate leads: a visitor must submit this form before plan prices are shown.
+export const leads = mysqlTable(
+  "leads",
+  {
+    id: serial("id").primaryKey(),
+    type: mysqlEnum("type", ["private", "dealer"]).notNull(),
+    name: varchar("name", { length: 120 }).notNull(),
+    email: varchar("email", { length: 320 }).notNull(),
+    phone: varchar("phone", { length: 40 }).notNull(),
+    company: varchar("company", { length: 160 }),
+    source: varchar("source", { length: 60 }),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+  },
+  (table) => ({
+    emailIdx: index("leads_email_idx").on(table.email),
   }),
 );
 

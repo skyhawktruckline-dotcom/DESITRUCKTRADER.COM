@@ -20,11 +20,20 @@ export const env = {
     .split(",")
     .map((email) => email.trim().toLowerCase())
     .filter(Boolean),
-  featuredListingPriceCents: Number(process.env.FEATURED_LISTING_PRICE_CENTS ?? 499),
+  // Optional: existing Stripe Prices (price_...) instead of the inline prices from contracts/pricing.ts, one per country.
+  // Canada (CAD): STRIPE_PRICE_DEALER_UNLIMITED / STRIPE_PRICE_FEATURED_DEALER. United States (USD): the *_US variants.
+  // Each Price must be recurring monthly in that country's currency (trial days are still applied by the app).
+  stripePrices: {
+    CA: {
+      dealerUnlimited: process.env.STRIPE_PRICE_DEALER_UNLIMITED ?? "",
+      featuredDealer: process.env.STRIPE_PRICE_FEATURED_DEALER ?? "",
+    },
+    US: {
+      dealerUnlimited: process.env.STRIPE_PRICE_DEALER_UNLIMITED_US ?? "",
+      featuredDealer: process.env.STRIPE_PRICE_FEATURED_DEALER_US ?? "",
+    },
+  },
   stripeSecretKey: process.env.STRIPE_SECRET_KEY ?? "",
   stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET ?? "",
 };
 
-if (!Number.isInteger(env.featuredListingPriceCents) || env.featuredListingPriceCents < 99 || env.featuredListingPriceCents > 1_000_000) {
-  throw new Error("FEATURED_LISTING_PRICE_CENTS must be a whole number from 99 to 1000000.");
-}

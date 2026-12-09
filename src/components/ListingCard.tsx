@@ -1,5 +1,7 @@
 import { Heart, MapPin, Truck } from "lucide-react";
 import { categories, formatPrice, type ListingView } from "@contracts/marketplace";
+import { carTypeLabel } from "@/carCategories";
+import { motorcycleTypeLabel } from "@/motorcycleCategories";
 
 type Props = {
   listing: ListingView;
@@ -9,7 +11,9 @@ type Props = {
 };
 
 export function ListingCard({ listing, saved, onSave, onOpen }: Props) {
-  const category = categories.find((item) => item.id === listing.category)?.shortLabel;
+  const category = listing.vehicleGroup === "motorcycles"
+    ? motorcycleTypeLabel(listing.bodyType) ?? "Motorcycles"
+    : carTypeLabel(listing.bodyType) ?? categories.find((item) => item.id === listing.category)?.shortLabel;
   return (
     <article className="listing-card" id={`listing-${listing.id}`}>
       <div className="listing-image-wrap">
@@ -34,7 +38,7 @@ export function ListingCard({ listing, saved, onSave, onOpen }: Props) {
       </div>
       <div className="listing-card-body">
         <div className="listing-price-row">
-          <strong className="listing-price">{formatPrice(listing.price)}</strong>
+          <strong className="listing-price">{formatPrice(listing.price, listing.country)}</strong>
           <span className="lot-number">DT-{String(listing.id).padStart(4, "0")}</span>
         </div>
         <button type="button" className="listing-title" onClick={() => onOpen(listing)}>{listing.title}</button>

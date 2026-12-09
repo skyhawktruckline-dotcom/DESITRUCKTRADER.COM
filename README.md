@@ -8,9 +8,12 @@ A full-stack vehicle and equipment marketplace for **DESITRUCKTRADER.COM**. This
 - Seller email/password registration and sign-in with hashed passwords and HTTP-only sessions
 - Three-step listing creation with up to eight owned, validated image uploads
 - Seller dashboard, saved listings, buyer messages and sold status
-- Stripe Checkout for a **one-time C$0.99 standard listing or C$4.99 featured listing** (not a recurring subscription)
+- **Listing fees:** Cars & Light Vehicles are free (30 days). Commercial Trucks private sellers pay a one-time C$29.90 per 30-day listing (Stripe Checkout, `metadata.kind = "truck-listing-fee"`); the server decides this from the stored vehicle group and the seller's Dealer Unlimited status, and the owner can only activate the listing after the signed webhook confirms payment. Dealer Unlimited members pay no per-listing fee.
+- Paid, optional **featured boosts** (one-time Stripe Checkout): C$53 / 15 days, C$83 / 30 days, C$113 / 60 days
+- **Dealer Unlimited**: Stripe subscription, 7-day free trial then C$99/month CAD, 10 featured boosts per month, basic dealer page. **Featured Dealer** add-on: separate C$99/month subscription (needs an active Dealer Unlimited)
+- Pricing lead gate: plan prices stay hidden until a visitor submits the lead form (`POST /api/leads`, stored in the `leads` table, visible to the owner in the dashboard)
 - Rotating main-page featured advertising with touch controls, pause/play and reduced-motion support
-- Verified Stripe webhook payment confirmation; paid listings still require owner review
+- Verified Stripe webhook confirmation for boosts and subscriptions; every listing still needs owner review
 - Private owner setup code for the first administrator account
 - MySQL/Drizzle migrations executed automatically at production startup
 - Railway Dockerfile, health check, persistent-volume photo storage and installable PWA
@@ -42,12 +45,22 @@ npm run build
 npm start
 ```
 
-`npm start` runs pending database migrations before listening. Set `SEED_SAMPLE_LISTINGS=true` only when sample inventory is wanted; the recommended live-launch value is `false`. Set `FEATURED_LISTING_PRICE_CENTS` to change the featured price; `499` means C$4.99.
+`npm start` runs pending database migrations before listening. Set `SEED_SAMPLE_LISTINGS=true` only when sample inventory is wanted; the recommended live-launch value is `false`. Plan prices live in `contracts/pricing.ts`; the 30-day listing duration and the truck listing fee are in the same file.
 
 For the nontechnical Railway, Stripe and GoDaddy sequence, open **PUBLISH-START-HERE.md**.
 
 ## Verification status
 
-The production TypeScript check and build pass. An isolated database test covered registration, owner permissions, upload/storage, listing creation, a locally signed Stripe webhook, paid-review state, seven-day activation, public images, enquiries, saved listings, sold status and logout. Production dependencies report zero known npm audit vulnerabilities at packaging time.
+This copy was changed for the free-listings / boosts / Dealer Unlimited / Featured Dealer pricing and the pricing lead gate.
+`npx tsc -b` and `npm run build` pass. It was run locally with a dummy `.env` and no database or real Stripe keys, so
+nothing below has been exercised end to end: boost and subscription Checkout, the Stripe webhook, the database migration
+`0001_dealer_plans_boosts_leads`, and storing a lead. **Run a full test-mode pass (see PUBLISH-START-HERE.md section 5)
+before going live.** No real Stripe charge, Railway deployment, public domain connection, or GoDaddy DNS change has been performed.
 
-**No real Stripe charge, Railway deployment, public domain connection, or GoDaddy DNS change has been performed.** Those require the owner's accounts, authorization and private credentials.
+
+## US / Canada support
+
+- **Country selector** (header, default Canada). Stored in `localStorage["dtt_country"]` and the `?country=CA|US` URL parameter (`src/hooks/useCountry.ts`). It filters listings (server side, `listings.list({ country })`), drives which prices are shown and which currency checkout uses.
+- **States and provinces** (`contracts/regions.ts`): US = 50 states + DC (51), Canada = 13 provinces and territories. The 2-letter code is stored in `listings.region` next to `listings.country` (default `CA`). Dropdowns are in the search filters (`FilterPanel`) and the seller form (`PostListing`); the region resets when the country changes. The API rejects a region that does not belong to the country.
+- **Migration** `db/migrations/0003_country_region.sql` adds `listings.country`, `listings.region`, `dealer_subscriptions.country` and backfills `region` from the trailing province code of old locations. There is no dealer profile table yet, so no `country` column exists there.
+- **Pricing per country**: `COUNTRY_PRICING` in `contracts/pricing.ts`. Canada = the current CAD amounts. **US amounts are PLACEHOLDERS** (CAD numbers mirrored in USD, flagged `placeholder: true`, with a visible notice in the pricing section) and must be confirmed. The server picks the currency and amount from the listing's country (truck fee, boosts) or the validated country input (dealer plans); the client never sends a price. The Featured Dealer add-on always uses the same currency as the member's Dealer Unlimited plan (Stripe customers cannot mix currencies). Optional per-country Stripe Price ids: `STRIPE_PRICE_*_US`.

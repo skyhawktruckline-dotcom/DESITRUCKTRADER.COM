@@ -3,29 +3,47 @@ import { and, desc, eq, gt, inArray, isNull, or } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
 import { createRouter, publicQuery, authedQuery, adminQuery } from "./middleware";
 import { getDb } from "./queries/connection";
-import { favorites, inquiries, listingPayments, listingPhotos, listings, type Listing } from "@db/schema";
+import { favorites, inquiries, leads, listingPhotos, listings, type Listing } from "@db/schema";
 import { publicImageUrl } from "./lib/file-storage";
+import { listingFeeStatuses } from "./lib/fees";
+import { LISTING_DURATION_DAYS, getPricing } from "@contracts/pricing";
+import { MOTORCYCLE_TYPE_IDS } from "@contracts/motorcycles";
+import { countryCodes, isValidRegion } from "@contracts/regions";
 import type { ListingView } from "@contracts/marketplace";
 
-async function withImages(rows: Listing[], includePayment = false): Promise<(ListingView & { paid?: boolean })[]> {
+// A boost lapses when featuredUntil passes. featured with a NULL featuredUntil (owner/sample feature) never lapses.
+const isFeatured = (row: Listing) => row.featured && (!row.featuredUntil || row.featuredUntil.getTime() > Date.now());
+
+async function withImages(rows: Listing[], includeFee = false): Promise<ListingView[]> {
   if (!rows.length) return [];
+  const fees = includeFee ? await listingFeeStatuses(rows) : undefined;
   const ids = rows.map((row) => row.id);
   const photos = await getDb().select().from(listingPhotos).where(inArray(listingPhotos.listingId, ids));
-  const payments = includePayment
-    ? await getDb().select().from(listingPayments).where(inArray(listingPayments.listingId, ids))
-    : [];
   return rows.map((row) => ({
     ...row,
-    paid: includePayment ? payments.some((payment) => payment.listingId === row.id && payment.status === "paid") : undefined,
+    featured: isFeatured(row),
+    feeStatus: fees?.get(row.id),
     imageUrls: row.sampleImage
       ? [row.sampleImage]
       : photos.filter((photo) => photo.listingId === row.id).map((photo) => publicImageUrl(photo.key)),
   }));
 }
 
+const listFilter = z.object({ country: z.enum(countryCodes).optional(), region: z.string().trim().toUpperCase().length(2).optional() }).optional();
+
 const listingInput = z.object({
   title: z.string().trim().min(6).max(180),
   category: z.enum(["trucks", "cars-suvs", "vans-buses", "machinery", "commercial", "other"]),
+  // Optional so older clients keep working; normalised in `create` (cars-suvs <=> cars-light).
+  vehicleGroup: z.enum(["commercial-trucks", "cars-light", "motorcycles"]).optional(),
+  // Country (default Canada) and 2-letter state/province code; the region must belong to the country.
+  country: z.enum(countryCodes).default("CA"),
+  region: z.string().trim().toUpperCase().length(2),
+  // Cars body types, plus motorcycle types (validated against the group in `create`).
+  bodyType: z.enum([
+    "suv", "sedan", "pickup", "hatchback", "coupe", "convertible", "wagon", "minivan", "van", "ev-hybrid",
+    "sport", "sport-touring", "cruiser", "touring", "standard-naked", "adventure-dual-sport", "off-road-dirt", "motocross", "scooter", "trike-three-wheel", "moped", "electric",
+  ]).optional(),
   year: z.number().int().min(1900).max(2028),
   make: z.string().trim().min(2).max(80),
   model: z.string().trim().min(1).max(120),
@@ -38,17 +56,24 @@ const listingInput = z.object({
   sellerEmail: z.string().trim().email().max(320),
   sellerPhone: z.string().trim().max(40).optional(),
   photoKeys: z.array(z.string().max(512)).min(1).max(8),
-  featured: z.boolean().default(false),
 });
 
 export const listingRouter = createRouter({
-  list: publicQuery.query(async () => {
+  // Public listings, optionally filtered by country and/or state/province (2-letter code).
+  list: publicQuery.input(listFilter).query(async ({ input }) => {
     const rows = await getDb()
       .select()
       .from(listings)
-      .where(and(eq(listings.status, "active"), or(isNull(listings.expiresAt), gt(listings.expiresAt, new Date()))))
-      .orderBy(desc(listings.featured), desc(listings.createdAt));
-    return withImages(rows);
+      .where(and(
+        eq(listings.status, "active"),
+        or(isNull(listings.expiresAt), gt(listings.expiresAt, new Date())),
+        input?.country ? eq(listings.country, input.country) : undefined,
+        input?.region ? eq(listings.region, input.region) : undefined,
+      ))
+      .orderBy(desc(listings.createdAt));
+    const views = await withImages(rows);
+    // Featured (boosted) listings first; newest first within each group (sort is stable).
+    return views.sort((a, b) => Number(b.featured) - Number(a.featured));
   }),
 
   mine: authedQuery.query(async ({ ctx }) => {
@@ -70,6 +95,17 @@ export const listingRouter = createRouter({
   }),
 
   create: authedQuery.input(listingInput).mutation(async ({ ctx, input }) => {
+    // Cars & Light Vehicles always use the existing "cars-suvs" category; Motorcycles use "other" (and vehicleGroup "motorcycles");
+    // everything else is a commercial-trucks listing.
+    if (!isValidRegion(input.country, input.region)) {
+      throw new TRPCError({ code: "BAD_REQUEST", message: input.country === "US" ? "Choose a valid US state." : "Choose a valid Canadian province or territory." });
+    }
+    const isMoto = input.vehicleGroup === "motorcycles";
+    const motoType = Boolean(input.bodyType && (MOTORCYCLE_TYPE_IDS as readonly string[]).includes(input.bodyType));
+    const isLight = !isMoto && (input.vehicleGroup === "cars-light" || input.category === "cars-suvs");
+    if (input.bodyType && (isMoto ? !motoType : motoType)) {
+      throw new TRPCError({ code: "BAD_REQUEST", message: "The chosen type does not belong to this vehicle category." });
+    }
     const ownedPhotos = await getDb()
       .select()
       .from(listingPhotos)
@@ -86,6 +122,9 @@ export const listingRouter = createRouter({
       .insert(listings)
       .values({
         ...input,
+        ...(isMoto
+          ? { category: "other" as const, vehicleGroup: "motorcycles" as const, bodyType: input.bodyType ?? null }
+          : isLight ? { category: "cars-suvs" as const, vehicleGroup: "cars-light" as const, bodyType: input.bodyType ?? null } : { vehicleGroup: "commercial-trucks" as const, bodyType: null }),
         sellerPhone: input.sellerPhone || null,
         ownerId: ctx.user.id,
         status: "pending",
@@ -95,7 +134,11 @@ export const listingRouter = createRouter({
       .update(listingPhotos)
       .set({ listingId: id })
       .where(and(eq(listingPhotos.ownerId, ctx.user.id), inArray(listingPhotos.key, input.photoKeys)));
-    return { id, status: "pending" as const };
+    // Tell the client whether a fee is due. This is computed from the stored vehicleGroup and the seller's
+    // subscription, so it cannot be influenced by the client.
+    const [created] = await getDb().select().from(listings).where(eq(listings.id, id)).limit(1);
+    const feeStatus = (await listingFeeStatuses([created])).get(id) ?? "not-required";
+    return { id, status: "pending" as const, feeDue: feeStatus === "due", feeCents: getPricing(created.country).truckListingFeeCents, currency: getPricing(created.country).currency };
   }),
 
   activate: adminQuery
@@ -103,12 +146,16 @@ export const listingRouter = createRouter({
     .mutation(async ({ input }) => {
       const [listing] = await getDb().select().from(listings).where(eq(listings.id, input.id)).limit(1);
       if (!listing || listing.status !== "pending") throw new TRPCError({ code: "NOT_FOUND", message: "Pending listing not found." });
-      const [payment] = await getDb().select().from(listingPayments).where(eq(listingPayments.listingId, input.id)).limit(1);
-      if (payment?.status !== "paid") throw new TRPCError({ code: "PRECONDITION_FAILED", message: "The listing fee has not been paid." });
-      const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+      // A Commercial Trucks listing cannot go live until its fee is webhook-confirmed (or the seller is an active dealer).
+      const feeStatus = (await listingFeeStatuses([listing])).get(listing.id);
+      if (feeStatus === "due") throw new TRPCError({ code: "PRECONDITION_FAILED", message: "The commercial truck listing fee has not been paid." });
+      const expiresAt = new Date(Date.now() + LISTING_DURATION_DAYS * 24 * 60 * 60 * 1000);
       await getDb().update(listings).set({ status: "active", expiresAt }).where(eq(listings.id, input.id));
       return { ok: true, expiresAt };
     }),
+
+  // Owner-only: leads captured by the pricing gate (POST /api/leads).
+  leads: adminQuery.query(async () => getDb().select().from(leads).orderBy(desc(leads.createdAt)).limit(500)),
 
   markSold: authedQuery
     .input(z.object({ id: z.number().int().positive() }))

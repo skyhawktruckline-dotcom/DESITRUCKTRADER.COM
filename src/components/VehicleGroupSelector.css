@@ -1,0 +1,56 @@
+/* Top-level vehicle group selector + cascading Type / Make / Model dropdowns. */
+.vgroup-tabs { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; max-width: 100%; border-radius: 10px; padding: 4px; }
+.vgroup-tabs button { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 7px; padding: 0 16px; background: transparent; font-size: 0.88rem; font-weight: 700; line-height: 1.15; text-align: center; cursor: pointer; transition: background-color 160ms ease-out, color 160ms ease-out; }
+.vgroup-tabs button:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+.vgroup-light { border: 1px solid var(--color-line); background: var(--color-surface); }
+.vgroup-light button { color: var(--color-muted); }
+.vgroup-light button:hover { color: var(--primitive-navy); }
+.vgroup-light button.is-active { background: var(--primitive-navy); color: var(--primitive-paper); }
+.vgroup-dark { border: 1px solid oklch(0.99 0.004 250 / 0.25); background: oklch(0.99 0.004 250 / 0.1); backdrop-filter: blur(12px); }
+.vgroup-dark button { color: oklch(0.99 0.004 250 / 0.82); }
+.vgroup-dark button:hover { color: var(--primitive-paper); }
+.vgroup-dark button.is-active { background: var(--color-accent); color: var(--primitive-ink); }
+
+.vcascade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.vcascade label { display: flex; min-width: 0; flex-direction: column; gap: 6px; }
+.vcascade label > span { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+.vcascade select { width: 100%; min-width: 0; height: 46px; border-radius: 7px; padding: 0 10px; font-size: 0.92rem; cursor: pointer; }
+.vcascade select:disabled { cursor: not-allowed; opacity: 0.55; }
+.vcascade select:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 1px; }
+.vcascade-light label > span { color: var(--primitive-navy); }
+.vcascade-light select { border: 1px solid var(--color-line); background: var(--primitive-paper); color: var(--primitive-navy); }
+.vcascade-dark label > span { color: oklch(0.99 0.004 250 / 0.8); }
+.vcascade-dark select { border: 1px solid oklch(0.99 0.004 250 / 0.25); background: oklch(0.99 0.004 250 / 0.1); color: var(--primitive-paper); }
+.vcascade-dark select option { background: var(--primitive-navy); color: var(--primitive-paper); }
+
+/* Hero placement */
+.hero-vehicle-picker { display: flex; flex-direction: column; gap: 14px; margin: 0 0 14px; }
+.hero-vehicle-picker .vgroup-tabs { align-self: flex-start; }
+/* Filter panel placement */
+.filter-group .vgroup-tabs { display: grid; grid-auto-flow: row; }
+.filter-group .vcascade { grid-template-columns: 1fr; }
+.filter-group .vcascade select { height: 42px; }
+/* Post-a-listing placement */
+.post-group-picker { margin: 0 0 22px; border: 0; padding: 0; }
+.post-group-picker legend { margin-bottom: 10px; color: var(--primitive-navy); font-size: 0.78rem; font-weight: 700; }
+.post-group-picker .vgroup-tabs { display: grid; width: 100%; }
+
+@media (max-width: 720px) {
+  .vcascade { grid-template-columns: 1fr; }
+  .vgroup-tabs { display: grid; grid-auto-flow: row; width: 100%; }
+  .vgroup-tabs button { min-height: 48px; justify-content: flex-start; }
+  .hero-vehicle-picker .vgroup-tabs { align-self: stretch; }
+}
+@media (min-width: 721px) and (max-width: 1040px) {
+  .vcascade { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { .vgroup-tabs button { transition: none; } }
+
+/* Hero search without the inline category <select> (a group is chosen, so the cascade below replaces it). */
+@media (min-width: 640px) {
+  .hero-search.hero-search-compact { grid-template-columns: 1fr 60px; }
+  .hero-search.hero-search-compact .hero-query { border-right: 0; border-bottom: 0; }
+}
+.vcascade.vcascade-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.filter-group .vcascade.vcascade-two { grid-template-columns: 1fr; }
+@media (max-width: 720px) { .vcascade.vcascade-two { grid-template-columns: 1fr; } }

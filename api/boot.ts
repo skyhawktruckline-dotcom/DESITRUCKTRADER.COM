@@ -1,3 +1,4 @@
+import { mkdirSync } from "node:fs";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import type { HttpBindings } from "@hono/node-server";
@@ -7,6 +8,7 @@ import { createContext } from "./context";
 import { env } from "./lib/env";
 import { serveStatic } from "@hono/node-server/serve-static";
 import { stripeWebhook } from "./stripe-webhook";
+import { createLead } from "./leads";
 import { migrateDatabase } from "./lib/migrate";
 import { seedMarketplace } from "@db/seed";
 import { log } from "./lib/logger";
@@ -62,6 +64,18 @@ app.use("*", async (c, next) => {
 // /api/log keeps its own 64KB caps in lib/clientlog.ts, so it needs no middleware.
 app.get("/api/health", (c) => c.json({ ok: true }));
 app.post("/api/stripe/webhook", stripeWebhook);
+app.post("/api/leads", bodyLimit({ maxSize: 16 * 1024, onError: (c) => c.json({ error: "Payload too large" }, 413) }), createLead);
+// Make sure the upload directory exists (e.g. /data/uploads on the Railway
+// volume) before serveStatic is registered, so it doesn't warn about a missing
+// root and photos are served from the volume from the first request.
+try {
+  mkdirSync(env.uploadDir, { recursive: true });
+} catch (err) {
+  log.error("could not create upload dir", {
+    uploadDir: env.uploadDir,
+    error: err instanceof Error ? err.message : String(err),
+  });
+}
 app.use("/uploads/*", serveStatic({
   root: env.uploadDir,
   rewriteRequestPath: (requestPath) => requestPath.replace(/^\/uploads/, ""),

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { Heart, Menu, Plus, Truck, UserRound } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { CountrySelector } from "@/components/CountrySelector";
 import {
   Sheet,
   SheetContent,
@@ -27,6 +28,12 @@ export function MarketplaceHeader({ savedCount = 0, onSaved }: Props) {
     }
   };
 
+  // Top-level vehicle category links: Home reads ?group= and applies the matching filter.
+  const goGroup = (group: "commercial-trucks" | "cars-light" | "motorcycles") => {
+    setOpen(false);
+    navigate(`/?group=${group}#inventory`);
+  };
+
   const saved = () => {
     setOpen(false);
     if (onSaved) onSaved();
@@ -48,11 +55,15 @@ export function MarketplaceHeader({ savedCount = 0, onSaved }: Props) {
 
       <nav className="desktop-nav" aria-label="Main navigation">
         <button type="button" onClick={() => goSection("inventory")}>Browse</button>
+        <button type="button" onClick={() => goGroup("commercial-trucks")}>Commercial Trucks</button>
+        <button type="button" onClick={() => goGroup("cars-light")}>Cars &amp; Light Vehicles</button>
+        <button type="button" onClick={() => goGroup("motorcycles")}>Motorcycles</button>
         <button type="button" onClick={() => goSection("how-it-works")}>How it works</button>
         <button type="button" onClick={() => goSection("pricing")}>Pricing</button>
       </nav>
 
       <div className="header-actions">
+        <CountrySelector />
         <button type="button" className="saved-link desktop-only" onClick={saved} aria-label={`Saved listings, ${savedCount} items`}>
           <Heart size={18} aria-hidden="true" />
           <span>Saved</span>
@@ -74,8 +85,11 @@ export function MarketplaceHeader({ savedCount = 0, onSaved }: Props) {
             </SheetHeader>
             <nav className="mobile-nav" aria-label="Mobile navigation">
               <button type="button" onClick={() => goSection("inventory")}>Browse inventory</button>
+              <button type="button" onClick={() => goGroup("commercial-trucks")}>Commercial Trucks</button>
+              <button type="button" onClick={() => goGroup("cars-light")}>Cars &amp; Light Vehicles</button>
+              <button type="button" onClick={() => goGroup("motorcycles")}>Motorcycles</button>
               <button type="button" onClick={() => goSection("how-it-works")}>How it works</button>
-              <button type="button" onClick={() => goSection("pricing")}>Pricing <span>$0.99/week</span></button>
+              <button type="button" onClick={() => goSection("pricing")}>Pricing</button>
               <button type="button" onClick={saved}>Saved listings <span>{savedCount}</span></button>
               <button type="button" onClick={account}>{isAuthenticated ? "My dashboard" : "Sign in"}</button>
               <Link to="/post" className="mobile-post" onClick={() => setOpen(false)}><Plus /> Post a listing</Link>
