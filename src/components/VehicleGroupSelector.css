@@ -54,3 +54,7 @@
 .vcascade.vcascade-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .filter-group .vcascade.vcascade-two { grid-template-columns: 1fr; }
 @media (max-width: 720px) { .vcascade.vcascade-two { grid-template-columns: 1fr; } }
+/* Tablet / small laptop: four hero tabs (All + 3 groups) in a 2x2 grid so Motorcycles is never cut off. */
+@media (min-width: 721px) and (max-width: 1279px) {
+  .hero-vehicle-picker .vgroup-tabs { display: grid; grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+}

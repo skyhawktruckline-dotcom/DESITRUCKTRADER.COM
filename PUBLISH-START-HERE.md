@@ -39,6 +39,8 @@ Open the application service → **Variables** and add:
 | `STRIPE_PRICE_DEALER_UNLIMITED` | Optional. A Stripe Price id for Dealer Unlimited (C$99/month recurring, CAD). Leave blank to use the price built into the code |
 | `STRIPE_PRICE_DEALER_UNLIMITED_US` / `STRIPE_PRICE_FEATURED_DEALER_US` | Optional. USD versions (recurring monthly, USD) of the two Price ids above, used for US checkouts. Blank = the inline USD price in `contracts/pricing.ts`, which is a **placeholder** until you confirm US prices |
 | `STRIPE_PRICE_FEATURED_DEALER` | Optional. A **separate** Stripe Price id for the Featured Dealer add-on (C$99/month recurring, CAD). Leave blank to use the price built into the code |
+| `STRIPE_PRICE_DEALER_UNLIMITED_YEARLY` / `STRIPE_PRICE_DEALER_UNLIMITED_YEARLY_US` | Optional. Stripe Price ids for Dealer Unlimited **yearly** (C$1,188/year recurring, CAD; USD version for US). The 7-day trial is set in code. Blank = inline price |
+| `STRIPE_PRICE_STOREFRONT` / `STRIPE_PRICE_STOREFRONT_US` | Optional. Stripe Price ids for the Featured business storefront (C$49/month recurring, CAD; USD for US; no trial). Blank = inline price |
 
 Railway supplies `PORT`; no manual value is needed.
 

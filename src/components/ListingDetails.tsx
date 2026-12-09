@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { Check, Mail, MapPin, Phone, Share2, Truck } from "lucide-react";
 import { categories, formatPrice, type ListingView } from "@contracts/marketplace";
+import { ListingPrice } from "@/components/ListingPrice";
+import { useListingPricesUnlocked } from "@/hooks/useListingPriceGate";
 import { motorcycleTypeLabel } from "@/motorcycleCategories";
 import { trpc } from "@/providers/trpc";
 
@@ -8,6 +10,7 @@ export function ListingDetails({ listing }: { listing: ListingView }) {
   const [image, setImage] = useState(0);
   const [sent, setSent] = useState(false);
   const [shared, setShared] = useState(false);
+  const pricesUnlocked = useListingPricesUnlocked();
   const [form, setForm] = useState({ name: "", email: "", message: `Hi, I'm interested in the ${listing.title}. Is it still available?` });
   const inquire = trpc.listings.inquire.useMutation({ onSuccess: () => setSent(true) });
   const category = listing.vehicleGroup === "motorcycles"
@@ -22,7 +25,7 @@ export function ListingDetails({ listing }: { listing: ListingView }) {
   const share = async () => {
     const url = `${window.location.origin}/#listing-${listing.id}`;
     try {
-      if (navigator.share) await navigator.share({ title: listing.title, text: `${listing.title} — ${formatPrice(listing.price, listing.country)}`, url });
+      if (navigator.share) await navigator.share({ title: listing.title, text: pricesUnlocked ? `${listing.title} — ${formatPrice(listing.price, listing.country)}` : listing.title, url });
       else await navigator.clipboard.writeText(url);
       setShared(true);
       window.setTimeout(() => setShared(false), 2000);
@@ -52,7 +55,7 @@ export function ListingDetails({ listing }: { listing: ListingView }) {
       <div className="details-content">
         <div className="details-kicker"><span>{category}</span><span>DT-{String(listing.id).padStart(4, "0")}</span></div>
         <h2>{listing.title}</h2>
-        <div className="details-price">{formatPrice(listing.price, listing.country)} <span>{listing.country === "US" ? "USD" : "CAD"}</span></div>
+        <div className="details-price"><ListingPrice listing={listing} suffix /></div>
         <div className="details-meta"><span>{listing.year}</span><span>{listing.usage}</span><span>{listing.condition}</span></div>
         <p className="details-location"><MapPin size={17} />{listing.location}</p>
         <p className="details-description">{listing.description}</p>

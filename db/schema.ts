@@ -63,6 +63,8 @@ export const listings = mysqlTable(
     featured: boolean("featured").default(false).notNull(),
     // Set by a paid boost. A featured listing with a NULL featuredUntil is an owner/sample feature and never lapses.
     featuredUntil: timestamp("featuredUntil"),
+    // Set by a paid Banner or Premium promo: the listing scrolls in the front-page featured banner until then.
+    bannerUntil: timestamp("bannerUntil"),
     sampleImage: varchar("sampleImage", { length: 255 }),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     expiresAt: timestamp("expiresAt"),
@@ -164,6 +166,8 @@ export const dealerSubscriptions = mysqlTable(
     id: serial("id").primaryKey(),
     userId: bigint("userId", { mode: "number", unsigned: true }).notNull(),
     kind: varchar("kind", { length: 30 }).notNull(),
+    // "month" or "year" (Dealer Unlimited can be billed yearly; the other kinds are monthly).
+    billingInterval: varchar("billingInterval", { length: 10 }).default("month").notNull(),
     // Country the subscription was started for ("CA" | "US"); decides the currency. Featured Dealer always follows the dealer plan's country
     // because a Stripe customer cannot hold subscriptions in two currencies.
     country: varchar("country", { length: 2 }).default("CA").notNull(),
@@ -204,6 +208,77 @@ export const leads = mysqlTable(
   }),
 );
 
+// Paid one-week promotion for a listing (Standard / Banner / Premium). See PROMO_PLANS in contracts/pricing.ts.
+export const listingPromotions = mysqlTable(
+  "listing_promotions",
+  {
+    id: serial("id").primaryKey(),
+    listingId: bigint("listingId", { mode: "number", unsigned: true }).notNull(),
+    ownerId: bigint("ownerId", { mode: "number", unsigned: true }).notNull(),
+    tier: varchar("tier", { length: 20 }).notNull(),
+    days: int("days").notNull(),
+    stripeCheckoutSessionId: varchar("stripeCheckoutSessionId", { length: 255 }).notNull().unique(),
+    stripePaymentIntentId: varchar("stripePaymentIntentId", { length: 255 }),
+    amount: int("amount").notNull(),
+    currency: varchar("currency", { length: 3 }).notNull(),
+    status: mysqlEnum("status", ["pending", "paid", "refunded"]).default("pending").notNull(),
+    paidAt: timestamp("paidAt"),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+  },
+  (table) => ({
+    listingIdx: index("promotions_listing_idx").on(table.listingId),
+    ownerIdx: index("promotions_owner_idx").on(table.ownerId),
+  }),
+);
+
+// Parts & Services directory: one storefront profile per business owner (tire shops, parts stores, repair shops...).
+// Shown publicly only while the owner's "business-storefront" subscription is live.
+export const businessProfiles = mysqlTable(
+  "business_profiles",
+  {
+    id: serial("id").primaryKey(),
+    // NULL for sample storefronts (seed). MySQL allows several NULLs in a UNIQUE column.
+    ownerId: bigint("ownerId", { mode: "number", unsigned: true }).unique(),
+    slug: varchar("slug", { length: 80 }).notNull().unique(),
+    name: varchar("name", { length: 120 }).notNull(),
+    businessType: varchar("businessType", { length: 30 }).notNull(),
+    tagline: varchar("tagline", { length: 160 }),
+    description: text("description").notNull(),
+    services: text("services"),
+    phone: varchar("phone", { length: 40 }),
+    email: varchar("email", { length: 320 }),
+    website: varchar("website", { length: 255 }),
+    address: varchar("address", { length: 200 }),
+    city: varchar("city", { length: 80 }).notNull(),
+    country: varchar("country", { length: 2 }).default("CA").notNull(),
+    region: varchar("region", { length: 2 }).notNull(),
+    // Sample/demo storefronts (seed) are shown without a subscription and are clearly labelled.
+    sample: boolean("sample").default(false).notNull(),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt").defaultNow().notNull().$onUpdate(() => new Date()),
+  },
+  (table) => ({
+    countryRegionIdx: index("business_country_region_idx").on(table.country, table.region),
+  }),
+);
+
+// Listing price requests: a visitor gives a name and a phone or email to see listing prices; the seller sees the lead.
+export const listingLeads = mysqlTable(
+  "listing_leads",
+  {
+    id: serial("id").primaryKey(),
+    listingId: bigint("listingId", { mode: "number", unsigned: true }).notNull(),
+    name: varchar("name", { length: 120 }).notNull(),
+    phone: varchar("phone", { length: 40 }),
+    email: varchar("email", { length: 320 }),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+  },
+  (table) => ({
+    listingIdx: index("listing_leads_listing_idx").on(table.listingId),
+  }),
+);
+
+export type BusinessProfile = typeof businessProfiles.$inferSelect;
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 export type Listing = typeof listings.$inferSelect;

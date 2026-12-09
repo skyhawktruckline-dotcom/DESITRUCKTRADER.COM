@@ -26,11 +26,15 @@ export const env = {
   stripePrices: {
     CA: {
       dealerUnlimited: process.env.STRIPE_PRICE_DEALER_UNLIMITED ?? "",
+      dealerUnlimitedYearly: process.env.STRIPE_PRICE_DEALER_UNLIMITED_YEARLY ?? "",
       featuredDealer: process.env.STRIPE_PRICE_FEATURED_DEALER ?? "",
+      storefront: process.env.STRIPE_PRICE_STOREFRONT ?? "",
     },
     US: {
       dealerUnlimited: process.env.STRIPE_PRICE_DEALER_UNLIMITED_US ?? "",
+      dealerUnlimitedYearly: process.env.STRIPE_PRICE_DEALER_UNLIMITED_YEARLY_US ?? "",
       featuredDealer: process.env.STRIPE_PRICE_FEATURED_DEALER_US ?? "",
+      storefront: process.env.STRIPE_PRICE_STOREFRONT_US ?? "",
     },
   },
   stripeSecretKey: process.env.STRIPE_SECRET_KEY ?? "",

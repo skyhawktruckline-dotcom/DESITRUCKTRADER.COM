@@ -236,7 +236,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .radio-row { display: flex; min-height: 36px; align-items: center; gap: 10px; color: var(--color-muted); cursor: pointer; font-size: 0.9rem; }
 .radio-row input { width: 17px; height: 17px; accent-color: var(--primitive-navy); }
 .radio-row:has(input:checked) { color: var(--primitive-navy); font-weight: 700; }
-.filter-group select, .filter-group input {
+.filter-group select, .filter-group input:not([type="radio"]):not([type="checkbox"]) {
   width: 100%;
   min-height: 46px;
   border: 1px solid var(--color-line);
@@ -560,8 +560,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .site-header { min-height: 76px; padding-right: 40px; padding-left: 40px; }
   .brand { font-size: 0.92rem; }
   .desktop-nav { display: flex; align-items: center; gap: 4px; }
-  .desktop-nav button, .account-link, .saved-link { display: inline-flex; min-height: 44px; align-items: center; gap: 7px; border: 0; background: transparent; color: var(--primitive-paper); padding: 0 12px; font-size: 0.77rem; font-weight: 600; }
-  .desktop-nav button:hover, .account-link:hover, .saved-link:hover { color: var(--color-accent); }
+  .desktop-nav button, .desktop-nav a, .account-link, .saved-link { display: inline-flex; min-height: 44px; align-items: center; gap: 7px; border: 0; background: transparent; color: var(--primitive-paper); padding: 0 12px; font-size: 0.77rem; font-weight: 600; }
+  .desktop-nav a.is-current, .desktop-nav button:hover, .desktop-nav a:hover, .account-link:hover, .saved-link:hover { color: var(--color-accent); }
   .desktop-only { display: inline-flex; }
   .post-button { min-height: 44px; align-items: center; gap: 7px; border-radius: 5px; background: var(--color-accent); color: var(--primitive-ink); padding: 0 15px; font-size: 0.77rem; font-weight: 800; }
   .saved-count { border-radius: 9px; background: var(--color-accent); color: var(--primitive-ink); padding: 0 6px; font-family: "Noto Sans Mono", monospace; font-size: 0.6rem; }
@@ -591,11 +591,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 
 /* Three vehicle-group links in the header: keep brand, nav items and action buttons on one line. */
-.brand, .desktop-nav button, .saved-link, .account-link, .post-button { white-space: nowrap; }
+.brand, .desktop-nav button, .desktop-nav a, .saved-link, .account-link, .post-button { white-space: nowrap; }
 .brand { flex-shrink: 0; }
 @media (min-width: 1024px) and (max-width: 1359px) {
   .site-header { gap: 10px; padding-right: 20px; padding-left: 20px; }
-  .desktop-nav button, .account-link, .saved-link { padding: 0 7px; }
+  .desktop-nav button, .desktop-nav a, .account-link, .saved-link { padding: 0 7px; }
   .header-actions { gap: 4px; }
 }
 
@@ -687,3 +687,122 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .submission-success .upsell { margin: 24px 0; }
 .submission-success .upsell h2 { margin: 0 0 6px; font-size: 1.15rem; }
 .launch-disclosure.fee-notice { border-color: var(--color-accent, currentColor); }
+
+/* Listing price gate ("See price" button + short info form). */
+.see-price-button { display: inline-flex; min-height: 40px; align-items: center; gap: 6px; border: 1px solid var(--primitive-navy); border-radius: 5px; background: var(--color-accent); color: var(--primitive-ink); padding: 0 12px; font-size: 0.85rem; font-weight: 800; letter-spacing: 0; cursor: pointer; }
+.see-price-button:hover { background: var(--primitive-navy); color: var(--primitive-paper); }
+.details-price .see-price-button { min-height: 46px; font-size: 1rem; }
+.price-gate-dialog { max-width: min(440px, calc(100vw - 24px)) !important; max-height: 92dvh; overflow-y: auto; border-color: var(--primitive-navy) !important; background: var(--color-page) !important; color: var(--primitive-navy); }
+.price-gate-dialog > button[data-slot="dialog-close"] { width: 44px; height: 44px; }
+.price-gate-form { display: grid; gap: 12px; }
+.price-gate-form .mono-label { display: inline-flex; align-items: center; gap: 6px; color: var(--color-muted); }
+.price-gate-form label { display: grid; gap: 6px; color: var(--primitive-navy); font-size: 0.82rem; font-weight: 700; }
+.price-gate-form input { width: 100%; min-height: 48px; border: 1px solid var(--color-line); border-radius: 5px; padding: 10px 12px; font-size: 16px; font-weight: 400; }
+.price-gate-form .primary-button { min-height: 48px; }
+.price-gate-note { color: var(--color-muted); font-size: 0.75rem; }
+.price-gate-note a { text-decoration: underline; }
+
+/* Dashboard: Monthly / Yearly toggle and 7-day promotion buttons. */
+.interval-toggle { display: inline-flex; gap: 4px; margin: 6px 0 12px; border: 1px solid var(--color-line); border-radius: 6px; padding: 3px; }
+.interval-toggle button { min-height: 40px; border: 0; border-radius: 4px; background: transparent; padding: 0 14px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+.interval-toggle button[aria-checked="true"] { background: var(--primitive-navy); color: var(--primitive-paper); }
+.promo-buttons { margin-top: 8px; }
+.promo-buttons button { border-color: var(--color-accent); }
+.price-leads { display: grid; gap: 10px; }
+
+/* Front page: scrolling banner of featured trucks (top of the page, under the header). */
+.featured-banner { position: relative; display: flex; align-items: stretch; overflow: hidden; border-bottom: 1px solid oklch(0.99 0.004 250 / 0.14); background: var(--primitive-ink); color: var(--primitive-paper); }
+.featured-banner-label { z-index: 1; display: flex; flex-shrink: 0; align-items: center; background: var(--color-accent); color: var(--primitive-ink); padding: 0 12px; font-family: "Noto Sans Mono", monospace; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.1em; writing-mode: horizontal-tb; }
+.featured-banner-viewport { min-width: 0; flex: 1; overflow: hidden; }
+.featured-banner-track { display: flex; width: max-content; gap: 10px; padding: 8px 10px; animation: ticker-move 40s linear infinite; }
+.featured-banner-track.is-static { animation: none; }
+.featured-banner:hover .featured-banner-track, .featured-banner:focus-within .featured-banner-track { animation-play-state: paused; }
+.banner-item { position: relative; display: flex; align-items: center; gap: 10px; border: 1px solid oklch(0.99 0.004 250 / 0.14); border-radius: 6px; background: oklch(0.99 0.004 250 / 0.05); padding: 6px 10px 6px 6px; }
+.banner-open { display: flex; min-height: 44px; align-items: center; gap: 10px; border: 0; background: transparent; color: inherit; padding: 0; text-align: left; cursor: pointer; }
+.banner-open img, .banner-fallback { width: 64px; height: 44px; flex-shrink: 0; border-radius: 4px; object-fit: cover; }
+.banner-fallback { display: grid; place-items: center; background: var(--primitive-navy-soft); color: var(--color-accent); }
+.banner-text { display: grid; gap: 2px; }
+.banner-text strong { white-space: nowrap; font-size: 0.8rem; }
+.banner-text small { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; color: oklch(0.99 0.004 250 / 0.7); font-size: 0.68rem; }
+.banner-price { white-space: nowrap; color: var(--color-accent); font-size: 0.88rem; font-weight: 800; }
+.banner-item .see-price-button.banner-price { min-height: 36px; border-color: var(--color-accent); font-size: 0.75rem; }
+.banner-tag { position: absolute; top: -1px; right: 8px; border-radius: 0 0 3px 3px; background: var(--color-accent); color: var(--primitive-ink); padding: 1px 5px; font-family: "Noto Sans Mono", monospace; font-size: 0.5rem; text-transform: uppercase; }
+@media (max-width: 767px) { .featured-banner-label { padding: 0 8px; font-size: 0.55rem; } .banner-label-extra { display: none; } .banner-open img, .banner-fallback { width: 52px; height: 38px; } }
+@media (prefers-reduced-motion: reduce) {
+  .featured-banner-track { animation: none; }
+  .featured-banner-viewport { overflow-x: auto; }
+  .featured-banner-track > [aria-hidden="true"] { display: none; }
+}
+
+/* Front page: promotion tiers. */
+.promo-tiers { padding: 56px 20px; border-top: 1px solid var(--color-line); }
+.promo-intro { max-width: 640px; margin-bottom: 28px; }
+.promo-intro .mono-label { color: var(--color-muted); }
+.promo-intro h2 { margin: 12px 0; font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1; letter-spacing: -0.045em; }
+.promo-intro p { color: var(--color-muted); }
+.promo-grid { display: grid; gap: 14px; }
+.promo-card { display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--color-line); border-radius: 8px; background: var(--color-page); padding: 22px; }
+.promo-card > svg { width: 26px; height: 26px; color: var(--primitive-navy); }
+.promo-card h3 { font-size: 1.1rem; }
+.promo-card p { color: var(--color-muted); font-size: 0.9rem; }
+.promo-card .promo-price { display: flex; align-items: baseline; gap: 6px; min-height: 40px; color: var(--primitive-navy); }
+.promo-price strong { font-size: 1.8rem; letter-spacing: -0.03em; }
+.promo-price span { font-size: 0.8rem; }
+.promo-unlock { display: inline-flex; min-height: 40px; align-items: center; border-radius: 5px; background: var(--color-accent); color: var(--primitive-ink); padding: 0 14px; font-size: 0.85rem; font-weight: 800; }
+.promo-card.is-highlight { border: 2px solid var(--primitive-navy); box-shadow: 0 0 0 4px var(--color-accent); }
+.promo-card.is-dark { border-color: var(--primitive-navy); background: var(--primitive-navy); color: var(--primitive-paper); }
+.promo-card.is-dark > svg, .promo-card.is-dark .promo-price { color: var(--color-accent); }
+.promo-card.is-dark p { color: oklch(0.99 0.004 250 / 0.78); }
+.promo-link { display: inline-flex; min-height: 44px; align-items: center; gap: 6px; margin-top: auto; font-weight: 800; color: var(--color-accent); }
+.promo-gate-note { margin-top: 16px; color: var(--color-muted); font-size: 0.85rem; }
+.promo-gate-note a { text-decoration: underline; }
+@media (min-width: 768px) { .promo-tiers { padding: 72px 32px; } .promo-grid { grid-template-columns: repeat(3, 1fr); } .promo-card.is-dark { grid-column: span 1; } }
+@media (min-width: 1024px) { .promo-tiers { padding: 80px 40px; } .promo-grid { grid-template-columns: repeat(5, 1fr); } }
+
+/* Mobile pass (375 / 768). Kept here so re-syncing the pricing drop-in doesn't undo it. */
+@media (max-width: 960px) {
+  #pricing .dtt-grid { grid-template-columns: minmax(0, 1fr); }
+  #pricing .dtt-card { min-width: 0; }
+}
+@media (max-width: 420px) {
+  #pricing .dtt-fee-row { flex-wrap: wrap; }
+  #pricing .dtt-boost-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #pricing .dtt-boost { min-width: 0; padding-left: 6px; padding-right: 6px; overflow-wrap: anywhere; }
+}
+/* 16px text in form fields on phones stops iOS zooming in when a field is tapped. */
+@media (max-width: 767px) {
+  input:not([type="radio"]):not([type="checkbox"]), select, textarea { font-size: 16px !important; }
+  .hero-query { min-height: 52px; }
+  .hero-query input { min-height: 44px; }
+}
+
+/* Header fit with six nav links (incl. Parts & Services): hamburger up to 1199px, compact labels up to 1439px. */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .desktop-nav { display: none; }
+  .mobile-menu-button { display: inline-flex; }
+}
+@media (min-width: 1200px) and (max-width: 1439px) {
+  .desktop-nav .nav-browse { display: none; }
+  .saved-link > span:not(.saved-count) { display: none; }
+  .account-link > span { max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
+}
+.banner-item .see-price-button.banner-price { color: var(--primitive-ink); }
+.banner-item .see-price-button.banner-price:hover { color: var(--primitive-paper); }
+
+/* Dashboard: boost + promo buttons and the dealer/storefront panels lay out cleanly. */
+.dashboard-listing-action { flex-wrap: wrap; gap: 8px; }
+.dashboard-listing-action > p { flex-basis: 100%; }
+.boost-buttons { width: 100%; }
+.boost-buttons button { min-height: 40px; border: 1px solid var(--primitive-navy); border-radius: 5px; background: transparent; color: var(--primitive-navy); padding: 6px 10px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.boost-buttons.promo-buttons button { border-color: var(--primitive-navy); background: var(--color-accent); color: var(--primitive-ink); }
+.dealer-panel .dashboard-listing-action { max-width: none; justify-content: flex-start; text-align: left; }
+.dealer-panel .dashboard-listing-action .mint-button { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; border-radius: 5px; padding: 0 16px; font-weight: 800; white-space: nowrap; }
+.interval-toggle { margin: 0; }
+.interval-toggle button { white-space: nowrap; }
+@media (min-width: 768px) {
+  .dashboard-listing-action { max-width: 380px; }
+  .boost-buttons { justify-content: flex-end; }
+}
+@media (max-width: 767px) {
+  .boost-buttons button { flex: 1 1 calc(50% - 8px); white-space: normal; }
+}

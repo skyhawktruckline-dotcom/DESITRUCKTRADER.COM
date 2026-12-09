@@ -3,7 +3,7 @@ import { and, desc, eq, gt, inArray, isNull, or } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
 import { createRouter, publicQuery, authedQuery, adminQuery } from "./middleware";
 import { getDb } from "./queries/connection";
-import { favorites, inquiries, leads, listingPhotos, listings, type Listing } from "@db/schema";
+import { favorites, inquiries, leads, listingLeads, listingPhotos, listings, type Listing } from "@db/schema";
 import { publicImageUrl } from "./lib/file-storage";
 import { listingFeeStatuses } from "./lib/fees";
 import { LISTING_DURATION_DAYS, getPricing } from "@contracts/pricing";
@@ -22,6 +22,7 @@ async function withImages(rows: Listing[], includeFee = false): Promise<ListingV
   return rows.map((row) => ({
     ...row,
     featured: isFeatured(row),
+    inBanner: Boolean(row.bannerUntil && row.bannerUntil.getTime() > Date.now()),
     feeStatus: fees?.get(row.id),
     imageUrls: row.sampleImage
       ? [row.sampleImage]
@@ -223,4 +224,47 @@ export const listingRouter = createRouter({
       await getDb().insert(inquiries).values(input);
       return { ok: true };
     }),
+
+  // Listing price gate: a visitor leaves a name and a phone number or email to see prices. Recorded as a lead for that
+  // listing's seller (shown in the seller dashboard). The browser then remembers the unlock (localStorage).
+  requestPrice: publicQuery
+    .input(
+      z.object({
+        listingId: z.number().int().positive(),
+        name: z.string().trim().min(2).max(120),
+        phone: z.string().trim().max(40).optional(),
+        email: z.string().trim().max(320).optional(),
+      }).refine((value) => (value.phone && value.phone.replace(/\D/g, "").length >= 7) || (value.email && z.string().email().safeParse(value.email).success), {
+        message: "Enter a phone number or an email address.",
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const [listing] = await getDb()
+        .select()
+        .from(listings)
+        .where(and(eq(listings.id, input.listingId), eq(listings.status, "active")))
+        .limit(1);
+      if (!listing) throw new TRPCError({ code: "NOT_FOUND" });
+      await getDb().insert(listingLeads).values({ listingId: input.listingId, name: input.name, phone: input.phone || null, email: input.email || null });
+      return { ok: true };
+    }),
+
+  // Seller: price requests on my listings.
+  priceLeads: authedQuery.query(async ({ ctx }) => {
+    return getDb()
+      .select({
+        id: listingLeads.id,
+        listingId: listingLeads.listingId,
+        listingTitle: listings.title,
+        name: listingLeads.name,
+        phone: listingLeads.phone,
+        email: listingLeads.email,
+        createdAt: listingLeads.createdAt,
+      })
+      .from(listingLeads)
+      .innerJoin(listings, eq(listingLeads.listingId, listings.id))
+      .where(eq(listings.ownerId, ctx.user.id))
+      .orderBy(desc(listingLeads.createdAt))
+      .limit(500);
+  }),
 });

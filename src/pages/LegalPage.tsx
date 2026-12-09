@@ -1,7 +1,7 @@
 import { useEffect, type MouseEvent, type ReactNode } from "react";
-import { Link, useLocation } from "react-router";
-import { Truck } from "lucide-react";
+import { useLocation } from "react-router";
 import { MarketplaceHeader } from "@/components/MarketplaceHeader";
+import { SiteFooter } from "@/components/SiteFooter";
 import "./legal-page.css";
 
 export type LegalSection = {
@@ -93,33 +93,7 @@ export function LegalPage({ eyebrow, title, intro, sections, closing }: Props) {
         </div>
       </main>
 
-      <footer className="site-footer">
-        <div className="footer-brand">
-          <Truck aria-hidden="true" />
-          <strong>DESI TRUCK TRADER</strong>
-          <p>
-            Trucks, vehicles and machinery.
-            <br />
-            All in one place.
-          </p>
-        </div>
-        <div className="footer-links">
-          <strong>Marketplace</strong>
-          <Link to="/#inventory">Browse inventory</Link>
-          <Link to="/post">Post a listing</Link>
-          <Link to="/#pricing">Pricing</Link>
-        </div>
-        <div className="footer-links">
-          <strong>Information</strong>
-          <Link to="/#how-it-works">How it works</Link>
-          <Link to="/privacy">Privacy Policy</Link>
-          <Link to="/terms">Terms of Use</Link>
-        </div>
-        <div className="footer-bottom">
-          <span>© 2026 DESITRUCKTRADER.COM</span>
-          <span>PRICES IN CANADIAN DOLLARS</span>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

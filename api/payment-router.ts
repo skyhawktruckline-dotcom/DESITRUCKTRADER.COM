@@ -4,7 +4,7 @@ import { and, eq } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
 import { authedQuery, createRouter, publicQuery } from "./middleware";
 import { getDb } from "./queries/connection";
-import { dealerSubscriptions, listingBoosts, listingPayments, listings } from "@db/schema";
+import { businessProfiles, dealerSubscriptions, listingBoosts, listingPayments, listingPromotions, listings } from "@db/schema";
 import { listingFeeStatuses } from "./lib/fees";
 import { env } from "./lib/env";
 import { asCountry, countryCodes } from "@contracts/regions";
@@ -13,7 +13,12 @@ import {
   BOOST_PLANS,
   DEALER_PLAN,
   FEATURED_DEALER_PLAN,
+  PROMO_DAYS,
+  PROMO_PLANS,
+  STOREFRONT_PLAN,
   TRUCK_LISTING_FEE,
+  billingIntervals,
+  promoTiers,
   boostPlanIds,
   COUNTRY_PRICING,
   getPricing,
@@ -48,17 +53,20 @@ export const paymentRouter = createRouter({
     boosts: Object.entries(BOOST_PLANS).map(([id, plan]) => ({ id, ...plan })),
     dealer: DEALER_PLAN,
     featuredDealer: FEATURED_DEALER_PLAN,
+    promos: Object.entries(PROMO_PLANS).map(([id, plan]) => ({ id, days: PROMO_DAYS, ...plan })),
+    storefront: STOREFRONT_PLAN,
   })),
 
   // The signed-in user's dealer subscriptions.
   dealerStatus: authedQuery.query(async ({ ctx }) => {
-    const [dealer, featured] = await Promise.all([
+    const [dealer, featured, storefront] = await Promise.all([
       getSubscription(ctx.user.id, "dealer-unlimited"),
       getSubscription(ctx.user.id, "featured-dealer"),
+      getSubscription(ctx.user.id, "business-storefront"),
     ]);
     const view = (row?: typeof dealer) =>
-      row ? { country: asCountry(row.country), status: row.status, active: isLive(row.status), trialEnd: row.trialEnd, currentPeriodEnd: row.currentPeriodEnd, cancelAtPeriodEnd: row.cancelAtPeriodEnd } : null;
-    return { dealer: view(dealer), featuredDealer: view(featured) };
+      row ? { country: asCountry(row.country), billingInterval: row.billingInterval === "year" ? "year" as const : "month" as const, status: row.status, active: isLive(row.status), trialEnd: row.trialEnd, currentPeriodEnd: row.currentPeriodEnd, cancelAtPeriodEnd: row.cancelAtPeriodEnd } : null;
+    return { dealer: view(dealer), featuredDealer: view(featured), storefront: view(storefront) };
   }),
 
   // One-time commercial truck listing fee (C$29.90 in Canada; US placeholder) (Checkout mode "payment", metadata.kind "truck-listing-fee") for a Commercial Trucks listing.
@@ -150,25 +158,29 @@ export const paymentRouter = createRouter({
 
   // Dealer Unlimited: recurring monthly subscription after a 7-day free trial. The country picks the currency and the server-side
   // price table (CA = C$99.00/month; US = placeholder USD amount); the client only sends the country code, never an amount.
-  createDealerCheckout: authedQuery.input(z.object({ country: z.enum(countryCodes).default("CA") }).optional()).mutation(async ({ ctx, input }) => {
+  // `interval` "year" bills C$1,188/year (12 × $99) instead of monthly, with the same 7-day trial. Amounts come from COUNTRY_PRICING.
+  createDealerCheckout: authedQuery.input(z.object({ country: z.enum(countryCodes).default("CA"), interval: z.enum(billingIntervals).default("month") }).optional()).mutation(async ({ ctx, input }) => {
     const country = asCountry(input?.country);
+    const interval = input?.interval === "year" ? "year" : "month";
     const price = getPricing(country);
+    const priceId = interval === "year" ? env.stripePrices[country].dealerUnlimitedYearly : env.stripePrices[country].dealerUnlimited;
     const existing = await getSubscription(ctx.user.id, "dealer-unlimited");
     if (isLive(existing?.status)) throw new TRPCError({ code: "CONFLICT", message: "You already have Dealer Unlimited." });
     const stripe = stripeClient();
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
       line_items: [
-        env.stripePrices[country].dealerUnlimited
-          ? { price: env.stripePrices[country].dealerUnlimited, quantity: 1 }
+        priceId
+          ? { price: priceId, quantity: 1 }
           : {
               quantity: 1,
               price_data: {
                 currency: price.currency,
-                unit_amount: price.dealerUnlimitedCents, // CA 9900 = C$99.00 (Dealer Unlimited; Featured Dealer is a separate Stripe product/price)
-                recurring: { interval: DEALER_PLAN.interval },
+                // CA monthly 9900 = C$99.00, yearly 118800 = C$1,188.00 (Featured Dealer is a separate Stripe product/price)
+                unit_amount: interval === "year" ? price.dealerUnlimitedYearlyCents : price.dealerUnlimitedCents,
+                recurring: { interval },
                 product_data: {
-                  name: DEALER_PLAN.name,
+                  name: interval === "year" ? `${DEALER_PLAN.name} (yearly)` : DEALER_PLAN.name,
                   metadata: { plan: DEALER_PLAN.key },
                   description: "Unlimited listings, dealer page, 10 featured boosts per month",
                 },
@@ -177,11 +189,11 @@ export const paymentRouter = createRouter({
       ],
       subscription_data: {
         trial_period_days: DEALER_PLAN.trialDays,
-        metadata: { kind: "dealer-unlimited", userId: String(ctx.user.id), country },
+        metadata: { kind: "dealer-unlimited", userId: String(ctx.user.id), country, interval },
       },
       customer_email: ctx.user.email,
       client_reference_id: String(ctx.user.id),
-      metadata: { kind: "dealer-unlimited", userId: String(ctx.user.id), country },
+      metadata: { kind: "dealer-unlimited", userId: String(ctx.user.id), country, interval },
       success_url: `${env.appUrl}/dashboard?dealer=success`,
       cancel_url: `${env.appUrl}/dashboard?dealer=cancelled`,
     });
@@ -231,9 +243,96 @@ export const paymentRouter = createRouter({
     return { url: session.url };
   }),
 
+  // One-week listing promotion (Checkout mode "payment", metadata.kind "promo"): Standard / Banner / Premium.
+  // Amount and currency come from the stored listing's country; the webhook activates it.
+  createPromoCheckout: authedQuery
+    .input(z.object({ listingId: z.number().int().positive(), tier: z.enum(promoTiers) }))
+    .mutation(async ({ ctx, input }) => {
+      const [listing] = await getDb().select().from(listings)
+        .where(and(eq(listings.id, input.listingId), eq(listings.ownerId, ctx.user.id))).limit(1);
+      if (!listing || listing.status === "sold") throw new TRPCError({ code: "NOT_FOUND", message: "Listing not found." });
+      const plan = PROMO_PLANS[input.tier];
+      const price = getPricing(listing.country);
+      const amountCents = price.promoCents[input.tier];
+      const what = plan.featured && plan.banner ? "Featured badge, top of search and the front-page banner" : plan.banner ? "A spot in the front-page featured banner" : "Featured badge and top of search results";
+
+      const stripe = stripeClient();
+      const session = await stripe.checkout.sessions.create({
+        mode: "payment",
+        line_items: [{
+          quantity: 1,
+          price_data: {
+            currency: price.currency,
+            unit_amount: amountCents, // CA: standard 2900, banner 2900, premium 4900 (per week)
+            product_data: { name: `${plan.label}, ${PROMO_DAYS} days: ${listing.title}`, description: `${what} for ${PROMO_DAYS} days` },
+          },
+        }],
+        customer_email: ctx.user.email ?? listing.sellerEmail,
+        client_reference_id: String(listing.id),
+        metadata: { kind: "promo", listingId: String(listing.id), ownerId: String(ctx.user.id), tier: input.tier },
+        success_url: `${env.appUrl}/dashboard?payment=success&listing=${listing.id}`,
+        cancel_url: `${env.appUrl}/dashboard?payment=cancelled&listing=${listing.id}`,
+        expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
+      });
+      await getDb().insert(listingPromotions).values({
+        listingId: listing.id,
+        ownerId: ctx.user.id,
+        tier: input.tier,
+        days: PROMO_DAYS,
+        stripeCheckoutSessionId: session.id,
+        amount: amountCents,
+        currency: price.currency,
+        status: "pending",
+      });
+      if (!session.url) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Stripe did not return a checkout URL." });
+      return { url: session.url };
+    }),
+
+  // Featured business storefront (Parts & Services directory): recurring monthly, no trial (CA C$49/month).
+  // Needs a saved business profile; the currency follows the profile's country.
+  createStorefrontCheckout: authedQuery.mutation(async ({ ctx }) => {
+    const [profile] = await getDb().select().from(businessProfiles).where(eq(businessProfiles.ownerId, ctx.user.id)).limit(1);
+    if (!profile) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Create your business profile first." });
+    const existing = await getSubscription(ctx.user.id, "business-storefront");
+    if (isLive(existing?.status)) throw new TRPCError({ code: "CONFLICT", message: "Your storefront is already active." });
+    const country = asCountry(profile.country);
+    const price = getPricing(country);
+    const priceId = env.stripePrices[country].storefront;
+    const stripe = stripeClient();
+    const session = await stripe.checkout.sessions.create({
+      mode: "subscription",
+      line_items: [
+        priceId
+          ? { price: priceId, quantity: 1 }
+          : {
+              quantity: 1,
+              price_data: {
+                currency: price.currency,
+                unit_amount: price.storefrontCents, // CA 4900 = C$49.00
+                recurring: { interval: STOREFRONT_PLAN.interval },
+                product_data: {
+                  name: STOREFRONT_PLAN.name,
+                  metadata: { plan: STOREFRONT_PLAN.key },
+                  description: "Business storefront in the Parts & Services directory",
+                },
+              },
+            },
+      ],
+      subscription_data: { metadata: { kind: "business-storefront", userId: String(ctx.user.id), country } },
+      customer_email: ctx.user.email ?? profile.email ?? undefined,
+      client_reference_id: String(ctx.user.id),
+      metadata: { kind: "business-storefront", userId: String(ctx.user.id), country },
+      success_url: `${env.appUrl}/advertise?storefront=success`,
+      cancel_url: `${env.appUrl}/advertise?storefront=cancelled`,
+    });
+    if (!session.url) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Stripe did not return a checkout URL." });
+    return { url: session.url };
+  }),
+
   // Stripe-hosted page to cancel or update a subscription. Needs the Customer portal enabled in the Stripe dashboard.
   createBillingPortal: authedQuery.mutation(async ({ ctx }) => {
-    const sub = (await getSubscription(ctx.user.id, "dealer-unlimited")) ?? (await getSubscription(ctx.user.id, "featured-dealer"));
+    const sub = (await getSubscription(ctx.user.id, "dealer-unlimited")) ?? (await getSubscription(ctx.user.id, "featured-dealer"))
+      ?? (await getSubscription(ctx.user.id, "business-storefront"));
     if (!sub?.stripeCustomerId) throw new TRPCError({ code: "NOT_FOUND", message: "No subscription found." });
     const portal = await stripeClient().billingPortal.sessions.create({
       customer: sub.stripeCustomerId,

@@ -35,6 +35,9 @@ export type ListingView = {
   status: "pending" | "active" | "sold";
   featured: boolean;
   featuredUntil?: Date | null;
+  /** Paid Banner/Premium promo end; `inBanner` is true while it runs (the listing scrolls in the front-page banner). */
+  bannerUntil?: Date | null;
+  inBanner?: boolean;
   country: string; // "CA" | "US"
   region: string | null;
   sampleImage: string | null;
