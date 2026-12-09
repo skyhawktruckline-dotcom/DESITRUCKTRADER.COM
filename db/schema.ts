@@ -24,7 +24,28 @@ export const users = mysqlTable("users", {
     .notNull()
     .$onUpdate(() => new Date()),
   lastSignInAt: timestamp("lastSignInAt").defaultNow().notNull(),
+  // Set when a password is reset. Session cookies issued before this moment are rejected.
+  passwordChangedAt: timestamp("passwordChangedAt"),
 });
+
+// Password reset tokens. Only the SHA-256 hash of the emailed token is stored. Single use, 30 minute expiry.
+export const passwordResetTokens = mysqlTable(
+  "password_reset_tokens",
+  {
+    id: serial("id").primaryKey(),
+    userId: bigint("userId", { mode: "number", unsigned: true }).notNull(),
+    tokenHash: varchar("tokenHash", { length: 64 }).notNull(),
+    expiresAt: timestamp("expiresAt").notNull(),
+    usedAt: timestamp("usedAt"),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    requestIp: varchar("requestIp", { length: 64 }),
+  },
+  (table) => [
+    uniqueIndex("password_reset_tokens_hash_idx").on(table.tokenHash),
+    index("password_reset_tokens_user_idx").on(table.userId),
+  ],
+);
+export type PasswordResetToken = typeof passwordResetTokens.$inferSelect;
 
 export const listings = mysqlTable(
   "listings",

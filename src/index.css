@@ -827,3 +827,19 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .vin-strip-row { flex-direction: column; }
   .vin-strip-button { width: 100%; }
 }
+
+/* Sister-site strips above the footer: AutoTrace VIN check + Desi Loads. Side by side on desktop, stacked on mobile. */
+.partner-strips { display: grid; gap: 16px; max-width: 1160px; margin: 0 auto; padding: 28px 20px 40px; }
+.partner-strips .vin-strip, .partner-strips .desiloads-promo { padding: 0; min-width: 0; }
+.partner-strips .vin-strip-card { max-width: none; height: 100%; }
+@media (min-width: 900px) {
+  .partner-strips { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+  /* Each card is half-width here, so stack its copy above its form/button. */
+  .partner-strips .vin-strip-card { grid-template-columns: minmax(0, 1fr); align-content: start; }
+}
+.desiloads-action { display: flex; }
+.desiloads-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
+@media (max-width: 420px) {
+  .desiloads-action { flex-direction: column; }
+  .desiloads-button { width: 100%; }
+}

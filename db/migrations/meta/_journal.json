@@ -43,6 +43,13 @@
       "when": 1796816411460,
       "tag": "0005_storefronts_promos_leads",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1796821123762,
+      "tag": "0006_password_reset",
+      "breakpoints": true
     }
   ]
 }
