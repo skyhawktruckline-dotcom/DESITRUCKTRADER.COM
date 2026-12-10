@@ -20,6 +20,7 @@ export const en = {
   "group.eu": "European Union",
   "group.in": "India",
   "group.gulf": "United Arab Emirates",
+  "group.anz": "Australia and New Zealand",
   "filter.refine": "Refine results",
   "filter.clear": "Clear all",
   "filter.vehicleCategory": "Vehicle category",
@@ -151,7 +152,7 @@ export const en = {
   "terms.h13": "Countries we serve",
   "terms.h14": "Prices and currency conversions",
   "terms.countriesIntro": "Desi Truck Trader serves buyers and sellers in these places:",
-  "terms.pricesBody": "Sellers set the asking price and the currency of their listing (CAD, USD, GBP, EUR, INR or AED). If you view a price in another currency, that figure is labelled approximate. It is not a quote, not the amount the seller is asking, and it may differ from your bank's rate. The seller's original price is the price of the listing.",
+  "terms.pricesBody": "Sellers set the asking price and the currency of their listing (CAD, USD, GBP, EUR, INR, AED, NZD or AUD). If you view a price in another currency, that figure is labelled approximate. It is not a quote, not the amount the seller is asking, and it may differ from your bank's rate. The seller's original price is the price of the listing.",
   "form.backHome": "Back to marketplace",
   "form.postTitle": "Post what you're selling.",
   "form.editTitle": "Edit your listing.",
@@ -189,6 +190,7 @@ export const en = {
   "form.submitting": "Submitting…",
   "lang.label": "Language",
   "lang.state": "State or territory",
+  "lang.more": "More languages",
   "common.countryWide": "Country-wide",
   "price.seeTitle": "See prices on Desi Truck Trader",
   "price.yourName": "Your name",
@@ -213,6 +215,10 @@ export const en = {
   "farm.punjab": "Punjab",
   "farm.punjabTractors": "Punjab tractors",
   "farm.punjabHint": "Tractors and farm equipment in Punjab",
+  "buyer.before": "Before you buy",
+  "buyer.nz": "Check whether money is owing on the vehicle and look up its history. In New Zealand, people use Carjam (carjam.co.nz) or the Personal Property Securities Register (PPSR). This is general information only. Desi Truck Trader is not a partner of those services and does not run the check for you.",
+  "buyer.au": "Check the Personal Property Securities Register at ppsr.gov.au for money owing on the vehicle. History reports in Australia come through licensed NEVDIS brokers. Trucks and farm machines often seen in this market include Kenworth, Isuzu, Hino, Volvo, the Toyota Hilux, the Ford Ranger, John Deere and Kubota. This is general information only. Desi Truck Trader is not a partner of those services and does not run the check for you.",
+  "buyer.ie": "Check for outstanding finance before you pay. In Ireland, people use Cartell (cartell.ie) or another finance-check provider. This is general information only. Desi Truck Trader is not a partner of those services and does not run the check for you.",
 } as const;
 
 export type MessageKey = keyof typeof en;

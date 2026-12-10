@@ -37,7 +37,7 @@ import { trpc } from "@/providers/trpc";
 import { useAuth } from "@/hooks/useAuth";
 import { useBrowseRegion, useCountry } from "@/hooks/useCountry";
 import { categories, type ListingView } from "@contracts/marketplace";
-import { MARKETS, asBrowseCountry } from "@contracts/markets";
+import { MARKETS, asBrowseCountry, marketOptionLabel } from "@contracts/markets";
 import { convertCurrency, resolveCurrency } from "@contracts/money";
 import { useDisplayCurrency } from "@/hooks/usePrefs";
 import { useRates } from "@/hooks/useRates";
@@ -206,7 +206,7 @@ export default function Home() {
                 </div>
                 <form className={`hero-search${filters.group === "all" ? "" : " hero-search-compact"}`} onSubmit={search}>
                   <label className="hero-query"><Search size={21} aria-hidden="true" /><span className="sr-only">{t("hero.search")}</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("hero.searchPh")} /></label>
-                  {filters.group === "all" && <label className="hero-category"><span className="sr-only">{t("filter.country")}</span><select aria-label={t("filter.country")} value={country} onChange={(event) => setCountry(asBrowseCountry(event.target.value))}><option value="ALL">{t("filter.allCountries")}</option>{MARKETS.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}</select><ChevronDown size={17} aria-hidden="true" /></label>}
+                  {filters.group === "all" && <label className="hero-category"><span className="sr-only">{t("filter.country")}</span><select aria-label={t("filter.country")} value={country} onChange={(event) => setCountry(asBrowseCountry(event.target.value))}><option value="ALL">{t("filter.allCountries")}</option>{MARKETS.map((item) => <option key={item.code} value={item.code}>{marketOptionLabel(item)}</option>)}</select><ChevronDown size={17} aria-hidden="true" /></label>}
                   {filters.group === "all" && <label className="hero-category"><span className="sr-only">{t("hero.category")}</span><select value={filters.category} onChange={(e) => setFilters({ ...filters, category: e.target.value })}>{categories.map((category) => <option value={category.id} key={category.id}>{category.shortLabel}</option>)}</select><ChevronDown size={17} aria-hidden="true" /></label>}
                   <button type="submit" aria-label={t("hero.searchBtn")}><ArrowRight /></button>
                 </form>

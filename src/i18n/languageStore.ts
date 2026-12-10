@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { isLangCode, type LangCode } from "@contracts/languages";
 
+// The visitor's own choice. Only the language menu writes this key, so a country change cannot replace it.
 const LANG_KEY = "dtt_lang";
 const LANG_EVENT = "dtt-lang";
 

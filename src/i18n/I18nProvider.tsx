@@ -1,5 +1,5 @@
 import { useCallback, useEffect, type ReactNode } from "react";
-import { languagesFor, RTL_LANGS, type LangCode } from "@contracts/languages";
+import { languagesFor, resolveUiLanguage, RTL_LANGS } from "@contracts/languages";
 import { useBrowseRegion, useCountry } from "@/hooks/useCountry";
 import { I18nContext, type I18nValue } from "./i18n-context";
 import { messagePacks } from "./messagePacks";
@@ -10,8 +10,10 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const [country] = useCountry();
   const [region] = useBrowseRegion();
   const stored = usePreferredLanguage();
-  const available = languagesFor(country, country === "IN" ? region : null);
-  const lang: LangCode = available.includes(stored) ? stored : "en";
+  const regionForLang = country === "IN" ? region : null;
+  const available = languagesFor(country, regionForLang);
+  // Saved dtt_lang wins. Selecting India does not replace it with Punjabi.
+  const lang = resolveUiLanguage(stored, country, regionForLang);
 
   useEffect(() => {
     document.documentElement.lang = lang;

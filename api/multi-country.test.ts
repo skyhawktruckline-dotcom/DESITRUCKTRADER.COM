@@ -1,13 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { asCountry } from "@contracts/regions";
 import {
+  AU_REGIONS,
+  NZ_REGIONS,
   asMarketCountry,
+  buyerCheckCountry,
   currencyForCountry,
+  distanceForCountry,
+  driveForCountry,
   formatListingPlace,
   isValidMarketRegion,
   marketCountryCodes,
 } from "@contracts/markets";
-import { INDIA_STATE_LANGUAGE, indiaLanguageMapCoversRegions, languagesFor } from "@contracts/languages";
+import { INDIA_STATE_LANGUAGE, indiaLanguageMapCoversRegions, languageChoices, languagesFor, resolveUiLanguage } from "@contracts/languages";
 import { convertCurrency, resolveCurrency, STATIC_RATES_PER_CAD } from "@contracts/money";
 import { convertDistance, formatOdometer, normalizeDrive, parseUsage } from "@contracts/distance";
 import { analyticsAllowed, consentRecord, customConsent, functionalAllowed, parseConsent } from "@contracts/consent";
@@ -20,6 +25,9 @@ describe("markets", () => {
     expect(asCountry("US")).toBe("US");
     expect(asCountry("IN")).toBe("CA");
     expect(asCountry("GB")).toBe("CA");
+    expect(asCountry("AU")).toBe("CA");
+    expect(asCountry("NZ")).toBe("CA");
+    expect(asCountry("IE")).toBe("CA");
     expect(asCountry("ALL")).toBe("CA");
     expect(asCountry(undefined)).toBe("CA");
   });
@@ -31,6 +39,11 @@ describe("markets", () => {
     expect(marketCountryCodes).toContain("AE");
     expect(marketCountryCodes).toContain("DE");
     expect(marketCountryCodes).toContain("FR");
+    expect(marketCountryCodes).toContain("IE");
+    expect(marketCountryCodes).toContain("AU");
+    expect(marketCountryCodes).toContain("NZ");
+    expect(marketCountryCodes).toHaveLength(34);
+    expect(new Set(marketCountryCodes).size).toBe(34);
   });
 
   it("validates regions per country and requires one for India", () => {
@@ -42,6 +55,21 @@ describe("markets", () => {
     expect(isValidMarketRegion("DE", "HH")).toBe(true);
     expect(isValidMarketRegion("AE", "DU")).toBe(true);
     expect(isValidMarketRegion("GB", "ENG")).toBe(true);
+    expect(NZ_REGIONS).toHaveLength(16);
+    expect(NZ_REGIONS.map((region) => region.name)).toEqual([
+      "Northland", "Auckland", "Waikato", "Bay of Plenty", "Gisborne", "Hawke's Bay", "Taranaki",
+      "Manawatū-Whanganui", "Wellington", "Tasman", "Nelson", "Marlborough", "West Coast", "Canterbury", "Otago", "Southland",
+    ]);
+    expect(AU_REGIONS.map((region) => region.code)).toEqual(["NSW", "VIC", "QLD", "WA", "SA", "TAS", "ACT", "NT"]);
+    expect(isValidMarketRegion("NZ", "AUK")).toBe(true);
+    expect(isValidMarketRegion("NZ", "NSW")).toBe(false);
+    expect(isValidMarketRegion("AU", "QLD")).toBe(true);
+    expect(isValidMarketRegion("AU", "AUK")).toBe(false);
+    expect(isValidMarketRegion("AU", null)).toBe(false);
+    expect(buyerCheckCountry("NZ")).toBe("NZ");
+    expect(buyerCheckCountry("AU")).toBe("AU");
+    expect(buyerCheckCountry("IE")).toBe("IE");
+    expect(buyerCheckCountry("CA")).toBeNull();
   });
 
   it("formats city, region and country without dropping the city", () => {
@@ -59,6 +87,14 @@ describe("money and distance", () => {
     expect(currencyForCountry("IN")).toBe("INR");
     expect(currencyForCountry("AE")).toBe("AED");
     expect(currencyForCountry("DE")).toBe("EUR");
+    expect(currencyForCountry("AU")).toBe("AUD");
+    expect(currencyForCountry("NZ")).toBe("NZD");
+    expect(currencyForCountry("IE")).toBe("EUR");
+    expect(driveForCountry("AU")).toBe("RHD");
+    expect(driveForCountry("NZ")).toBe("RHD");
+    expect(driveForCountry("IE")).toBe("RHD");
+    expect(distanceForCountry("AU")).toBe("km");
+    expect(distanceForCountry("NZ")).toBe("km");
     expect(normalizeDrive(null)).toBe("LHD");
     expect(normalizeDrive("RHD")).toBe("RHD");
   });
@@ -69,6 +105,8 @@ describe("money and distance", () => {
     const back = convertCurrency(usd, "USD", "CAD", STATIC_RATES_PER_CAD);
     expect(back).toBeCloseTo(100, 3);
     expect(STATIC_RATES_PER_CAD.AED).toBeGreaterThan(2);
+    expect(STATIC_RATES_PER_CAD.NZD).toBeGreaterThan(1);
+    expect(STATIC_RATES_PER_CAD.AUD).toBeGreaterThan(1);
   });
 
   it("converts kilometres and miles and leaves hours alone", () => {
@@ -81,26 +119,69 @@ describe("money and distance", () => {
 });
 
 describe("languages", () => {
-  it("offers English, Hindi and the state language in India", () => {
+  it("lists English, Punjabi and Hindi first for India, then the state language", () => {
     expect(indiaLanguageMapCoversRegions()).toBe(true);
-    expect(languagesFor("IN", null)).toEqual(["en", "hi", "pa"]);
-    expect(languagesFor("IN", "PB")).toEqual(["en", "hi", "pa"]);
-    expect(languagesFor("IN", "UP")).toEqual(["en", "hi"]);
-    expect(languagesFor("IN", "GJ")).toEqual(["en", "hi", "gu"]);
-    expect(languagesFor("IN", "TN")).toEqual(["en", "hi", "ta"]);
+    expect(languagesFor("IN", null).slice(0, 3)).toEqual(["en", "pa", "hi"]);
+    expect(languagesFor("IN")).toEqual(["en", "pa", "hi"]);
+    expect(languagesFor("IN", "PB")).toEqual(["en", "pa", "hi"]);
+    expect(languagesFor("IN", "UP")).toEqual(["en", "pa", "hi"]);
+    expect(languagesFor("IN", "GJ")).toEqual(["en", "pa", "hi", "gu"]);
+    expect(languagesFor("IN", "TN")).toEqual(["en", "pa", "hi", "ta"]);
     expect(languagesFor("IN", "TS")).toContain("te");
     expect(languagesFor("IN", "AP")).toContain("te");
     expect(languagesFor("IN", "JK")).toContain("ur");
     expect(INDIA_STATE_LANGUAGE.MH).toBe("mr");
-    expect(languagesFor("CA")).toEqual(["en", "fr"]);
-    expect(languagesFor("US")).toEqual(["en"]);
-    expect(languagesFor("GB")).toEqual(["en"]);
-    expect(languagesFor("FR")).toEqual(["en", "fr"]);
-    expect(languagesFor("DE")).toEqual(["en", "de"]);
-    expect(languagesFor("ES")).toEqual(["en", "es"]);
-    expect(languagesFor("AE")).toEqual(["en", "ar"]);
-    expect(languagesFor("BE")).toEqual(["en", "fr", "de"]);
-    expect(languagesFor("PL")).toEqual(["en"]);
+    expect(languageChoices("IN", "MH")).toEqual({ primary: ["en", "pa", "hi"], more: ["mr"] });
+    expect(languageChoices("IN", "PB").more).toEqual([]);
+  });
+
+  it("offers English, Punjabi and Hindi in diaspora markets and after the local language in Europe", () => {
+    for (const country of ["CA", "US", "GB", "AE"] as const) {
+      expect(languagesFor(country)).toEqual(expect.arrayContaining(["en", "pa", "hi"]));
+    }
+    expect(languagesFor("CA")).toEqual(["en", "fr", "pa", "hi"]);
+    expect(languagesFor("US")).toEqual(["en", "pa", "hi"]);
+    expect(languagesFor("GB")).toEqual(["en", "pa", "hi"]);
+    expect(languagesFor("AE")).toEqual(["en", "ar", "pa", "hi"]);
+    expect(languagesFor("FR")).toEqual(["en", "fr", "pa", "hi"]);
+    expect(languagesFor("DE")).toEqual(["en", "de", "pa", "hi"]);
+    expect(languagesFor("ES")).toEqual(["en", "es", "pa", "hi"]);
+    expect(languagesFor("BE")).toEqual(["en", "fr", "de", "pa", "hi"]);
+    expect(languagesFor("PL")).toEqual(["en", "pa", "hi"]);
+    expect(languagesFor("AU")).toEqual(["en", "pa", "hi"]);
+    expect(languagesFor("NZ")).toEqual(["en", "pa", "hi"]);
+    expect(languagesFor("IE")).toEqual(["en", "pa", "hi"]);
+    for (const country of marketCountryCodes) {
+      if (country === "IN") continue;
+      const langs = languagesFor(country);
+      const punjabi = langs.indexOf("pa");
+      const hindi = langs.indexOf("hi");
+      expect(langs.indexOf("en")).toBeLessThan(punjabi);
+      expect(langs.indexOf("en")).toBeLessThan(hindi);
+      for (const code of langs) {
+        if (code === "pa" || code === "hi") continue;
+        expect(langs.indexOf(code)).toBeLessThan(punjabi);
+        expect(langs.indexOf(code)).toBeLessThan(hindi);
+      }
+    }
+  });
+
+  it("does not switch the language to Punjabi when the country changes to India", () => {
+    expect(resolveUiLanguage("en", "CA")).toBe("en");
+    expect(resolveUiLanguage("en", "IN")).toBe("en");
+    expect(resolveUiLanguage("en", "IN", "PB")).toBe("en");
+    expect(resolveUiLanguage(null, "IN")).toBe("en");
+    expect(resolveUiLanguage(undefined, "IN", "GJ")).toBe("en");
+    expect(resolveUiLanguage("", "IN")).toBe("en");
+    expect(resolveUiLanguage("pa", "IN")).toBe("pa");
+    expect(resolveUiLanguage("hi", "IN", "UP")).toBe("hi");
+    expect(resolveUiLanguage("fr", "CA")).toBe("fr");
+    expect(resolveUiLanguage("pa", "US")).toBe("pa");
+    expect(resolveUiLanguage("en", "GB")).toBe("en");
+    expect(resolveUiLanguage("ar", "AE")).toBe("ar");
+    expect(resolveUiLanguage("fr", "IN")).toBe("en");
+    expect(resolveUiLanguage("gu", "IN", "TN")).toBe("en");
+    expect(resolveUiLanguage("gu", "IN", "GJ")).toBe("gu");
   });
 });
 

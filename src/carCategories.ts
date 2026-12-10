@@ -134,6 +134,7 @@ export const carCatalog: CarCatalog = {
     "ev-hybrid": ["Elantra Hybrid", "Ioniq", "Ioniq 5", "Ioniq 6", "Kona Electric", "Santa Fe Hybrid", "Sonata Hybrid", "Tucson Hybrid", "Tucson Plug-in Hybrid"],
   },
   Infiniti: { suv: ["QX50", "QX55", "QX60", "QX80"], sedan: ["Q50", "Q70", "G37"], coupe: ["Q60", "G37 Coupe"] },
+  Isuzu: { pickup: ["D-Max"] },
   Jaguar: { suv: ["E-Pace", "F-Pace"], sedan: ["XE", "XF", "XJ"], coupe: ["F-Type"], convertible: ["F-Type Convertible"], "ev-hybrid": ["I-Pace"] },
   Jeep: {
     suv: ["Cherokee", "Compass", "Grand Cherokee", "Grand Cherokee L", "Grand Wagoneer", "Patriot", "Renegade", "Wagoneer", "Wrangler"],
@@ -179,7 +180,7 @@ export const carCatalog: CarCatalog = {
     "ev-hybrid": ["EQB", "EQE", "EQS", "GLC 350e", "GLE 450e"],
   },
   MINI: { hatchback: ["Cooper", "Cooper S", "John Cooper Works"], suv: ["Countryman", "Clubman"], convertible: ["Cooper Convertible"], wagon: ["Clubman"], "ev-hybrid": ["Cooper SE", "Countryman SE"] },
-  Mitsubishi: { suv: ["Eclipse Cross", "Outlander", "Outlander Sport", "RVR"], sedan: ["Lancer"], hatchback: ["Mirage"], "ev-hybrid": ["Outlander PHEV"] },
+  Mitsubishi: { suv: ["Eclipse Cross", "Outlander", "Outlander Sport", "RVR"], sedan: ["Lancer"], hatchback: ["Mirage"], pickup: ["Triton", "L200"], "ev-hybrid": ["Outlander PHEV"] },
   Nissan: {
     suv: ["Armada", "Juke", "Kicks", "Murano", "Pathfinder", "Qashqai", "Rogue", "X-Trail"],
     sedan: ["Altima", "Maxima", "Sentra", "Versa"],
@@ -212,7 +213,7 @@ export const carCatalog: CarCatalog = {
   Toyota: {
     suv: ["4Runner", "C-HR", "Corolla Cross", "Grand Highlander", "Highlander", "Land Cruiser", "RAV4", "Sequoia", "Venza"],
     sedan: ["Avalon", "Camry", "Corolla", "Yaris"],
-    pickup: ["Tacoma", "Tundra"],
+    pickup: ["Hilux", "Hilux SR5", "Tacoma", "Tundra"],
     hatchback: ["Corolla Hatchback", "Matrix", "Prius", "Yaris Hatchback"],
     coupe: ["GR86", "GR Supra", "86"],
     minivan: ["Sienna"],

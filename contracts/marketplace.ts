@@ -58,6 +58,8 @@ export type ListingView = {
   country: string; // Market country code. Existing rows default to "CA".
   region: string | null;
   sampleImage: string | null;
+  /** True for sample rows inserted by us. Older samples are recognised by sampleImage instead. */
+  isSample?: boolean;
   createdAt: Date;
   expiresAt: Date | null;
   imageUrls: string[];

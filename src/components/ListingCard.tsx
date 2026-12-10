@@ -32,7 +32,7 @@ export function ListingCard({ listing, saved, onSave, onOpen }: Props) {
           )}
         </button>
         <span className="listing-category">{category}</span>
-        {listing.sampleImage && <span className="demo-label">{t("listing.sample")}</span>}
+        {(listing.isSample || listing.sampleImage) && <span className="demo-label">{t("listing.sample")}</span>}
         <button
           type="button"
           className={`save-button ${saved ? "is-saved" : ""}`}

@@ -34,6 +34,12 @@ export const TRACTOR_MAKES = [
   "Preet",
   "Indo Farm",
   "Captain",
+  // Also sold in New Zealand, Australia and Ireland. Indian names above stay as they were.
+  "John Deere",
+  "Massey Ferguson",
+  "Case IH",
+  "Claas",
+  "Fendt",
 ] as const;
 
 export const HARVESTER_MAKES = ["Preet", "Kartar", "Claas", "Mahindra", "John Deere", "New Holland"] as const;
@@ -45,11 +51,16 @@ const tractorModels: Record<string, readonly string[]> = {
   "TAFE (Massey Ferguson)": ["241 DI", "245 DI", "1035 DI", "7250 DI"],
   Eicher: ["188", "380", "485", "551"],
   Sonalika: ["DI 35", "DI 745 III", "Sikander", "Tiger"],
-  "New Holland": ["3230", "3600-2", "3630", "3630 TX"],
   "Escorts Kubota": ["Euro 45", "Euro 50", "Powertrac 439"],
   Farmtrac: ["45", "60", "Champion"],
   Powertrac: ["425", "439", "445", "Euro 50"],
-  Kubota: ["MU4501", "MU5501", "L4508"],
+  Kubota: ["MU4501", "MU5501", "L4508", "M7"],
+  "John Deere": ["6120M", "6M", "6R", "7R", "8R"],
+  "Massey Ferguson": ["5S.125", "5S", "6S", "7S", "8S"],
+  "Case IH": ["Farmall", "Maxxum", "Puma", "Magnum"],
+  Claas: ["Arion", "Axion"],
+  Fendt: ["700 Vario", "800 Vario", "900 Vario"],
+  "New Holland": ["3230", "3600-2", "3630", "3630 TX", "T6", "T7"],
   Preet: ["3549", "4549", "6049"],
   "Indo Farm": ["3048 DI", "3055 DI"],
   Captain: ["120 DI", "250 DI"],
@@ -74,6 +85,13 @@ export function farmModels(type: string | null | undefined, make: string): reado
   const table = type === "combine" ? harvesterModels : tractorModels;
   return table[make] ?? [];
 }
+
+/**
+ * Farm listings are a normal category in every country. These markets are the ones
+ * the tractor suggestions and sample farm listings are written for. Ireland was
+ * already a market; New Zealand and Australia use the same farm tab.
+ */
+export const FARM_MARKETS = ["IN", "NZ", "AU", "IE"] as const;
 
 export const DRIVE_TYPES = ["2WD", "4WD"] as const;
 export type DriveType = (typeof DRIVE_TYPES)[number];

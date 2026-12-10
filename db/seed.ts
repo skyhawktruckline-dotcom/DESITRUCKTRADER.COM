@@ -1,4 +1,6 @@
+import { isNotNull } from "drizzle-orm";
 import { getDb } from "../api/queries/connection";
+import { missingPacificSamples } from "../contracts/pacificSamples";
 import { businessProfiles, listings } from "./schema";
 
 // Sample listings (including four motorcycles: two Canadian, two US). Most are Canadian (prices in CAD); three are US listings (prices in USD) so country filtering can be demoed.
@@ -59,4 +61,20 @@ export async function seedMarketplace() {
     await db.insert(businessProfiles).values(sampleStorefronts.map((sample) => ({ ...sample })));
     console.log("Added sample Parts & Services storefronts.");
   }
+  await ensurePacificSamples();
+}
+
+/**
+ * Insert the New Zealand, Australia and Ireland sample listings when their
+ * sampleKey is absent. Safe to run on every startup. Does not update or delete
+ * any existing row. expiresAt stays null, the same as the other samples, so the
+ * public list keeps them (a null expiry does not lapse).
+ */
+export async function ensurePacificSamples() {
+  const db = getDb();
+  const existing = await db.select({ sampleKey: listings.sampleKey }).from(listings).where(isNotNull(listings.sampleKey));
+  const missing = missingPacificSamples(existing.map((row) => row.sampleKey));
+  if (!missing.length) return;
+  await db.insert(listings).values(missing.map((sample) => ({ ...sample, expiresAt: null })));
+  console.log(`Added ${missing.length} sample listing${missing.length === 1 ? "" : "s"} for New Zealand, Australia and Ireland.`);
 }

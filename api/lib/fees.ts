@@ -31,7 +31,7 @@ export async function listingFeeStatuses(rows: Listing[]): Promise<Map<number, L
     ? await getDb().select().from(listingPayments).where(inArray(listingPayments.listingId, trucks.map((row) => row.id)))
     : [];
   for (const row of rows) {
-    if (row.vehicleGroup !== "commercial-trucks" || row.ownerId == null || row.sampleImage) result.set(row.id, "not-required");
+    if (row.vehicleGroup !== "commercial-trucks" || row.ownerId == null || row.sampleImage || row.isSample) result.set(row.id, "not-required");
     else if (payments.some((p) => p.listingId === row.id && p.status === "paid")) result.set(row.id, "paid");
     else if (dealers.has(row.ownerId)) result.set(row.id, "not-required");
     else result.set(row.id, "due");

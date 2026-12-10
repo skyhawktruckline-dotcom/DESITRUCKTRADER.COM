@@ -50,6 +50,7 @@ export function MarketplaceHeader({ savedCount = 0, onSaved }: Props) {
 
   return (
     <header className="site-header">
+      <div className="header-main">
       <Link to="/" className="brand" aria-label={t("nav.home")}>
         <Truck aria-hidden="true" />
         <span>DESI <strong>TRUCK TRADER</strong></span>
@@ -65,7 +66,6 @@ export function MarketplaceHeader({ savedCount = 0, onSaved }: Props) {
       </nav>
 
       <div className="header-actions">
-        <CountrySelector />
         <button type="button" className="saved-link desktop-only" onClick={saved} aria-label={`${t("nav.saved")}, ${savedCount}`}>
           <Heart size={18} aria-hidden="true" />
           <span>{t("nav.saved")}</span>
@@ -101,6 +101,8 @@ export function MarketplaceHeader({ savedCount = 0, onSaved }: Props) {
           </SheetContent>
         </Sheet>
       </div>
+      </div>
+      <CountrySelector />
     </header>
   );
 }

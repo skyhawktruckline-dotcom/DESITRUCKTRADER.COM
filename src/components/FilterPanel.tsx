@@ -1,6 +1,7 @@
 import { formatMoneyAmount, currencyCodes, type CurrencyCode } from "@contracts/money";
 import { categories } from "@contracts/marketplace";
-import { MARKETS, asBrowseCountry, regionLabelForMarket, regionsForMarket } from "@contracts/markets";
+import { MARKETS, asBrowseCountry, marketOptionLabel, regionLabelForMarket, regionsForMarket } from "@contracts/markets";
+import { BuyerNote } from "@/components/BuyerNote";
 import { CARS_LIGHT_CATEGORY, type VehicleGroupId } from "@/carCategories";
 import { withGroup, type FilterState } from "@/filterState";
 import { RegionSelect } from "@/components/CountrySelector";
@@ -107,9 +108,10 @@ export function FilterPanel({ filters, onChange, onClear }: Props) {
         <label htmlFor="country-filter" className="filter-sublabel">{t("filter.country")}</label>
         <select id="country-filter" value={country} onChange={(event) => setCountry(asBrowseCountry(event.target.value))}>
           <option value="ALL">{t("filter.allCountries")}</option>
-          {MARKETS.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
+          {MARKETS.map((item) => <option key={item.code} value={item.code}>{marketOptionLabel(item)}</option>)}
         </select>
         <p className="filter-note">{t("filter.appliesAll")}</p>
+        <BuyerNote country={country} />
         {country === "IN" && (
           <button type="button" className={`punjab-chip${region === "PB" ? " is-active" : ""}`} aria-pressed={region === "PB"} onClick={() => setRegion(region === "PB" ? "" : "PB")}>{t("farm.punjab")}</button>
         )}
