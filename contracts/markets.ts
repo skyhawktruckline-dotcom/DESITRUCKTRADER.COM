@@ -5,13 +5,13 @@ import { CA_REGIONS, US_REGIONS, type Region } from "./regions";
 
 export type { Region };
 
-export const currencyCodes = ["CAD", "USD", "GBP", "EUR", "INR", "AED"] as const;
+export const currencyCodes = ["CAD", "USD", "GBP", "EUR", "INR", "AED", "NZD", "AUD"] as const;
 export type CurrencyCode = (typeof currencyCodes)[number];
 
 export const marketCountryCodes = [
   "CA", "US", "GB",
   "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE",
-  "IN", "AE",
+  "IN", "AE", "AU", "NZ",
 ] as const;
 export type MarketCountry = (typeof marketCountryCodes)[number];
 export type BrowseCountry = MarketCountry | "ALL";
@@ -20,7 +20,7 @@ export type Market = {
   code: MarketCountry;
   name: string;
   /** Optgroup key. Translated in the UI. */
-  group: "na" | "uk" | "eu" | "in" | "gulf";
+  group: "na" | "uk" | "eu" | "in" | "gulf" | "anz";
   regionLabel: string;
   /** Currency suggested when a seller creates a listing. They can still pick any supported currency. */
   currency: CurrencyCode;
@@ -69,6 +69,8 @@ export const MARKETS: Market[] = [
   eu("SE", "Sweden"),
   { code: "IN", name: "India", group: "in", regionLabel: "State / territory", currency: "INR", drive: "RHD", distance: "km", regionRequired: true },
   { code: "AE", name: "United Arab Emirates", group: "gulf", regionLabel: "Emirate", currency: "AED", drive: "LHD", distance: "km", regionRequired: true },
+  { code: "AU", name: "Australia", group: "anz", regionLabel: "State / territory", currency: "AUD", drive: "RHD", distance: "km", regionRequired: true },
+  { code: "NZ", name: "New Zealand", group: "anz", regionLabel: "Region", currency: "NZD", drive: "RHD", distance: "km", regionRequired: true },
 ];
 
 const MARKET_BY_CODE: Record<string, Market> = Object.fromEntries(MARKETS.map((market) => [market.code, market]));
@@ -119,6 +121,38 @@ export const GB_REGIONS: Region[] = [
   { code: "NIR", name: "Northern Ireland" },
 ];
 
+/** Australia: six states and two territories. */
+export const AU_REGIONS: Region[] = [
+  { code: "NSW", name: "New South Wales" },
+  { code: "VIC", name: "Victoria" },
+  { code: "QLD", name: "Queensland" },
+  { code: "WA", name: "Western Australia" },
+  { code: "SA", name: "South Australia" },
+  { code: "TAS", name: "Tasmania" },
+  { code: "ACT", name: "Australian Capital Territory" },
+  { code: "NT", name: "Northern Territory" },
+];
+
+/** New Zealand: the 16 regions. */
+export const NZ_REGIONS: Region[] = [
+  { code: "NTL", name: "Northland" },
+  { code: "AUK", name: "Auckland" },
+  { code: "WKO", name: "Waikato" },
+  { code: "BOP", name: "Bay of Plenty" },
+  { code: "GIS", name: "Gisborne" },
+  { code: "HKB", name: "Hawke's Bay" },
+  { code: "TKI", name: "Taranaki" },
+  { code: "MWT", name: "Manawatū-Whanganui" },
+  { code: "WGN", name: "Wellington" },
+  { code: "TAS", name: "Tasman" },
+  { code: "NSN", name: "Nelson" },
+  { code: "MBH", name: "Marlborough" },
+  { code: "WTC", name: "West Coast" },
+  { code: "CAN", name: "Canterbury" },
+  { code: "OTA", name: "Otago" },
+  { code: "STL", name: "Southland" },
+];
+
 export const AE_REGIONS: Region[] = [
   { code: "DU", name: "Dubai" },
   { code: "AZ", name: "Abu Dhabi" },
@@ -135,6 +169,8 @@ const EXTRA_REGIONS: Record<string, Region[]> = {
   GB: GB_REGIONS,
   AE: AE_REGIONS,
   IN: IN_REGIONS,
+  AU: AU_REGIONS,
+  NZ: NZ_REGIONS,
   AT: [r("W", "Vienna"), r("N", "Lower Austria"), r("O", "Upper Austria"), r("ST", "Styria"), r("T", "Tyrol"), r("S", "Salzburg"), r("K", "Carinthia"), r("V", "Vorarlberg"), r("B", "Burgenland")],
   BE: [r("BRU", "Brussels"), r("VLG", "Flanders"), r("WAL", "Wallonia")],
   BG: [r("SOF", "Sofia"), r("VAR", "Varna"), r("PLO", "Plovdiv")],
@@ -162,6 +198,23 @@ const EXTRA_REGIONS: Record<string, Region[]> = {
   SI: [r("LJU", "Ljubljana"), r("MBX", "Maribor")],
   ES: [r("MD", "Madrid"), r("CT", "Catalonia"), r("AN", "Andalusia"), r("VC", "Valencian Community"), r("PV", "Basque Country"), r("GA", "Galicia"), r("CN", "Canary Islands"), r("IB", "Balearic Islands")],
   SE: [r("STO", "Stockholm"), r("GOT", "Västra Götaland"), r("SKA", "Skåne")],
+};
+
+/** Flag shown beside the country name in the header and filters. */
+export const MARKET_FLAGS: Record<MarketCountry, string> = {
+  CA: "🇨🇦", US: "🇺🇸", GB: "🇬🇧",
+  AT: "🇦🇹", BE: "🇧🇪", BG: "🇧🇬", HR: "🇭🇷", CY: "🇨🇾", CZ: "🇨🇿", DK: "🇩🇰", EE: "🇪🇪", FI: "🇫🇮", FR: "🇫🇷", DE: "🇩🇪", GR: "🇬🇷", HU: "🇭🇺", IE: "🇮🇪", IT: "🇮🇹", LV: "🇱🇻", LT: "🇱🇹", LU: "🇱🇺", MT: "🇲🇹", NL: "🇳🇱", PL: "🇵🇱", PT: "🇵🇹", RO: "🇷🇴", SK: "🇸🇰", SI: "🇸🇮", ES: "🇪🇸", SE: "🇸🇪",
+  IN: "🇮🇳", AE: "🇦🇪", AU: "🇦🇺", NZ: "🇳🇿",
+};
+
+export const marketOptionLabel = (market: { code: MarketCountry; name: string }): string =>
+  `${MARKET_FLAGS[market.code]} ${market.name}`;
+
+/** Countries with a short "before you buy" note. Informational only. */
+export const buyerCheckCountry = (country: string | null | undefined): "NZ" | "AU" | "IE" | null => {
+  const code = String(country ?? "").trim().toUpperCase();
+  if (code === "NZ" || code === "AU" || code === "IE") return code;
+  return null;
 };
 
 export const isCurrency = (value: string): value is CurrencyCode => (currencyCodes as readonly string[]).includes(value);

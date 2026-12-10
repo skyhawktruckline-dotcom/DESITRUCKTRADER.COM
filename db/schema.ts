@@ -98,6 +98,10 @@ export const listings = mysqlTable(
     // Set by a paid Banner or Premium promo: the listing scrolls in the front-page featured banner until then.
     bannerUntil: timestamp("bannerUntil"),
     sampleImage: varchar("sampleImage", { length: 255 }),
+    // Our own sample rows. Existing listings stay false / null. sampleKey lets startup insert
+    // a fixed set of samples once, and skip them after that, without changing other rows.
+    isSample: boolean("isSample").default(false).notNull(),
+    sampleKey: varchar("sampleKey", { length: 64 }),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     expiresAt: timestamp("expiresAt"),
   },
@@ -105,6 +109,7 @@ export const listings = mysqlTable(
     statusIdx: index("listings_status_idx").on(table.status),
     ownerIdx: index("listings_owner_idx").on(table.ownerId),
     countryRegionIdx: index("listings_country_region_idx").on(table.country, table.region),
+    sampleKeyIdx: uniqueIndex("listings_sample_key_idx").on(table.sampleKey),
   }),
 );
 

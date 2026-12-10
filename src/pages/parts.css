@@ -85,5 +85,5 @@
   .business-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .advertise-cta { margin: 0 40px 72px; }
   .advertise-layout { grid-template-columns: minmax(0, 1fr) 340px; align-items: start; }
-  .advertise-plan { position: sticky; top: 100px; }
+  .advertise-plan { position: sticky; top: 148px; }
 }

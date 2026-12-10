@@ -10,7 +10,7 @@ import { serveStatic } from "@hono/node-server/serve-static";
 import { stripeWebhook } from "./stripe-webhook";
 import { createLead } from "./leads";
 import { migrateDatabase } from "./lib/migrate";
-import { seedMarketplace } from "@db/seed";
+import { ensurePacificSamples, seedMarketplace } from "@db/seed";
 import { log } from "./lib/logger";
 import { handleClientLog } from "./lib/clientlog";
 import { REQUEST_ID_HEADER, runWithRequestId } from "./lib/requestcontext";
@@ -120,6 +120,9 @@ export default app;
 if (env.isProduction) {
   await migrateDatabase();
   if (env.seedSamples) await seedMarketplace();
+  // These samples are inserted even when SEED_SAMPLE_LISTINGS is off, and only
+  // if their sampleKey is not already stored. Other listings are left alone.
+  else await ensurePacificSamples();
   const { serve } = await import("@hono/node-server");
   const { serveStaticFiles } = await import("./lib/vite");
   serveStaticFiles(app);

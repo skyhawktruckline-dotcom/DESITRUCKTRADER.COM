@@ -35,9 +35,9 @@ export const LANGUAGE_NAMES: Record<LangCode, string> = {
 export const RTL_LANGS: ReadonlySet<LangCode> = new Set(["ar", "ur"]);
 
 /**
- * Extra language for an Indian state or union territory, besides English and Hindi
- * which are always offered. `null` means English + Hindi only (Hindi-belt states,
- * and states whose official language is already English or Hindi).
+ * Extra language for an Indian state or union territory, besides English, Punjabi
+ * and Hindi, which India always offers first. `null` means no further language
+ * (Hindi-belt states, and states whose official language is already one of those three).
  *
  * Codes match contracts/markets.ts IN_REGIONS.
  * States without a bundled translation (Manipuri, Khasi, Mizo, and similar) use null
@@ -114,6 +114,10 @@ const COUNTRY_LANGUAGES: Record<Exclude<MarketCountry, "IN">, readonly LangCode[
   SK: ["en"],
   SI: ["en"],
   SE: ["en"],
+  // English, then Punjabi and Hindi (added for every market). Māori (mi) is official in
+  // New Zealand, but the interface only ships a language when a full string pack exists.
+  AU: ["en"],
+  NZ: ["en"],
 };
 
 const uniq = (codes: Array<LangCode | null | undefined>): LangCode[] => {
@@ -127,23 +131,56 @@ const uniq = (codes: Array<LangCode | null | undefined>): LangCode[] => {
   return out;
 };
 
+/** English, then Punjabi, then Hindi. India's primary menu, and added on every other market. */
+export const INDIA_PRIMARY_LANGS: readonly LangCode[] = ["en", "pa", "hi"];
+
+export const isLangCode = (value: string): value is LangCode => (langCodes as readonly string[]).includes(value);
+
 /**
  * Languages offered for the browse country.
- * India with no state: English, Hindi and Punjabi.
- * India with a state: English, Hindi, and that state's language when it has one.
+ * India: English, Punjabi and Hindi first, then that state's language when it has another one.
+ * Every other market keeps its own list (English and the local language first) and then Punjabi and Hindi.
  * "ALL" offers the languages named for the target markets so a visitor can still switch.
+ * The visitor's saved language is never changed here.
  */
 export function languagesFor(country: MarketCountry | "ALL", region?: string | null): LangCode[] {
   if (country === "ALL") return ["en", "fr", "de", "es", "hi", "pa", "ar"];
   if (country === "IN") {
-    if (!region) return ["en", "hi", "pa"];
-    const extra = INDIA_STATE_LANGUAGE[region.toUpperCase()] ?? null;
-    return uniq(["en", "hi", extra]);
+    const extra = region ? INDIA_STATE_LANGUAGE[region.toUpperCase()] ?? null : null;
+    return uniq(["en", "pa", "hi", extra]);
   }
-  return [...(COUNTRY_LANGUAGES[country] ?? ["en"])];
+  return uniq([...(COUNTRY_LANGUAGES[country] ?? ["en"]), "pa", "hi"]);
 }
 
-export const isLangCode = (value: string): value is LangCode => (langCodes as readonly string[]).includes(value);
+/**
+ * Split for the language control.
+ * India shows English, Punjabi and Hindi as the primary buttons. A state language
+ * that is not already one of those three follows under "More languages".
+ * Other countries show one list: their own languages first, then Punjabi and Hindi.
+ */
+export function languageChoices(
+  country: MarketCountry | "ALL",
+  region?: string | null,
+): { primary: LangCode[]; more: LangCode[] } {
+  const offered = languagesFor(country, region);
+  if (country !== "IN") return { primary: offered, more: [] };
+  const primary = INDIA_PRIMARY_LANGS.filter((code) => offered.includes(code));
+  const more = offered.filter((code) => !INDIA_PRIMARY_LANGS.includes(code));
+  return { primary, more };
+}
+
+/**
+ * Language to render. The saved choice wins when that market offers it.
+ * Choosing India does not switch anyone to Punjabi; an empty or unknown value stays English.
+ */
+export function resolveUiLanguage(
+  stored: string | null | undefined,
+  country: MarketCountry | "ALL",
+  region?: string | null,
+): LangCode {
+  if (stored && isLangCode(stored) && languagesFor(country, region).includes(stored)) return stored;
+  return "en";
+}
 
 /** Every Indian region in the market list has an entry in the state-language map. */
 export const indiaLanguageMapCoversRegions = (): boolean =>

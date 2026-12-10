@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Check, Mail, MapPin, Phone, Share2, Truck } from "lucide-react";
 import { categories, formatPrice, type ListingView } from "@contracts/marketplace";
 import { resolveCurrency } from "@contracts/money";
+import { BuyerNote } from "@/components/BuyerNote";
 import { ListingDrive, ListingMileage, ListingPlace, OriginalLanguageNote } from "@/components/ListingFacts";
 import { ListingPrice } from "@/components/ListingPrice";
 import { useI18n } from "@/i18n/i18n-context";
@@ -61,11 +62,13 @@ export function ListingDetails({ listing }: { listing: ListingView }) {
       </div>
       <div className="details-content">
         <div className="details-kicker"><span>{category}</span><span>DT-{String(listing.id).padStart(4, "0")}</span></div>
+        {(listing.isSample || listing.sampleImage) && <p className="demo-label details-sample">{t("listing.sample")}</p>}
         <h2>{listing.title}</h2>
         <div className="details-price"><ListingPrice listing={listing} suffix /></div>
         <div className="details-meta"><span>{listing.year}</span><ListingMileage listing={listing} />{listing.engineHp ? <span>{listing.engineHp} HP</span> : null}{listing.driveType ? <span>{listing.driveType}</span> : null}<span>{t(listing.condition === "new" ? "filter.new" : listing.condition === "certified" ? "filter.certified" : "filter.used")}</span><ListingDrive listing={listing} /></div>
         <p className="details-location"><MapPin size={17} /><ListingPlace listing={listing} /></p>
         <OriginalLanguageNote listing={listing} />
+        <BuyerNote country={listing.country} />
         <p className="details-description">{listing.description}</p>
         <div className="seller-row">
           <div><span>{t("listing.seller")}</span><strong>{listing.sellerName}</strong></div>

@@ -237,7 +237,7 @@ export default function TermsOfUse() {
       title={t("terms.title")}
       intro={(
         <>
-          <p>Welcome to Desi Truck Trader. We're a marketplace for commercial trucks, cars and light vehicles, and truck parts and accessories. We serve buyers and sellers in Canada, the United States, the United Kingdom, European Union countries, India, and the United Arab Emirates, including Dubai. Many of our users are part of the Punjabi and South Asian trucking community.</p>
+          <p>Welcome to Desi Truck Trader. We're a marketplace for commercial trucks, cars and light vehicles, farm vehicles, and truck parts and accessories. We serve buyers and sellers in 34 countries: Canada, the United States, the United Kingdom, the European Union (including Ireland), India, the United Arab Emirates, Australia, and New Zealand. Many of our users are part of the Punjabi and South Asian trucking community.</p>
           <p>These terms explain the rules for using our site. We've tried to keep them simple. By using the site, you agree to them. To learn how we handle your personal information, see our <Link to="/privacy">Privacy Policy</Link>.</p>
           <p>{t("footer.priceNote")}</p>
           {lang !== "en" && <p>{t("terms.englishNote")}</p>}

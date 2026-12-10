@@ -64,6 +64,13 @@
       "when": 1796951000000,
       "tag": "0008_farm_vehicles",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "5",
+      "when": 1796952000000,
+      "tag": "0009_pacific_samples",
+      "breakpoints": true
     }
   ]
 }

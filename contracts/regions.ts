@@ -87,4 +87,5 @@ export const regionsFor = (country: CountryCode): Region[] => (country === "US" 
 export const regionLabelFor = (country: CountryCode) => COUNTRIES.find((c) => c.code === country)?.regionLabel ?? "Region";
 export const isValidRegion = (country: CountryCode, region: string) => regionsFor(country).some((r) => r.code === region);
 export const regionName = (country: CountryCode, region?: string | null) => regionsFor(country).find((r) => r.code === region)?.name ?? region ?? "";
+/** Stripe billing is Canada or the United States only. Australia, New Zealand, Ireland and every other market bill as Canada. */
 export const asCountry = (value: unknown): CountryCode => (value === "US" ? "US" : "CA");
