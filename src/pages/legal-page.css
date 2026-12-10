@@ -126,17 +126,6 @@
 .legal-content a { color: var(--legal-accent-deep); text-decoration: underline; text-underline-offset: 3px; }
 .legal-content a:hover { color: var(--primitive-navy); }
 
-.legal-confirm {
-  border: 1px dashed var(--legal-accent-deep);
-  border-radius: 4px;
-  background: #fff3d6;
-  padding: 0 6px;
-  color: #8a4b00;
-  font-size: 0.9em;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
 .legal-content > hr { margin: 28px 0 18px; border: 0; border-top: 1px solid var(--color-line); }
 .legal-closing p { color: var(--color-muted); font-size: 0.92rem; text-align: center; }
 

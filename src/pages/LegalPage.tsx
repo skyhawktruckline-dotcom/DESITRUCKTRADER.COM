@@ -56,7 +56,7 @@ export function LegalPage({ eyebrow, title, intro, sections, closing }: Props) {
             <h1 id="legal-title">{title}</h1>
             <p className="legal-meta">
               <span>Desi Truck Trader (desitrucktrader.com)</span>
-              <span>Effective date: December 2026</span>
+              <span>Last updated: December 10, 2026</span>
             </p>
             <div className="legal-intro">{intro}</div>
           </div>
