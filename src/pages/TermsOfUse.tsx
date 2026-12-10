@@ -1,6 +1,9 @@
-// Generated from legal/terms-of-use.md by legal/build_react.py. Edit the markdown and regenerate, or edit here.
+// Headings are translated. The section body stays in English (see the note when another language is selected).
 import { Link } from "react-router";
+import { MARKETS } from "@contracts/markets";
 import { LegalPage, type LegalSection } from "@/pages/LegalPage";
+import { useI18n } from "@/i18n/i18n-context";
+import type { MessageKey } from "@/i18n/en";
 
 const sections: LegalSection[] = [
   {
@@ -187,18 +190,60 @@ const sections: LegalSection[] = [
   },
 ];
 
+const headingKey: Record<string, MessageKey> = {
+  "1-we-are-a-marketplace-only": "terms.h1",
+  "2-no-promises-about-listings": "terms.h2",
+  "3-sellers-are-responsible-for-their-listings": "terms.h3",
+  "4-disputes-between-buyers-and-sellers": "terms.h4",
+  "5-our-fees-and-payments": "terms.h5",
+  "6-using-the-site-means-you-agree": "terms.h6",
+  "7-account-rules": "terms.h7",
+  "8-your-content-and-acceptable-use": "terms.h8",
+  "9-limits-on-our-responsibility": "terms.h9",
+  "10-which-laws-apply": "terms.h10",
+  "11-changes-to-these-terms": "terms.h11",
+  "12-contact-us": "terms.h12",
+};
+
 export default function TermsOfUse() {
+  const { t, lang } = useI18n();
+  const translated: LegalSection[] = sections.map((section, index) => {
+    const key = headingKey[section.id];
+    const label = key ? `${index + 1}. ${t(key)}` : section.heading;
+    return { ...section, toc: key ? t(key) : section.toc, heading: label };
+  });
+  const countries: LegalSection = {
+    id: "13-countries-we-serve",
+    toc: t("terms.h13"),
+    heading: `13. ${t("terms.h13")}`,
+    body: (
+      <>
+        <p>{t("terms.countriesIntro")}</p>
+        <ul>
+          {MARKETS.map((market) => <li key={market.code}>{market.name}</li>)}
+        </ul>
+      </>
+    ),
+  };
+  const prices: LegalSection = {
+    id: "14-prices-and-currency-conversions",
+    toc: t("terms.h14"),
+    heading: `14. ${t("terms.h14")}`,
+    body: <p>{t("terms.pricesBody")}</p>,
+  };
   return (
     <LegalPage
-      eyebrow="Using our site"
-      title="Terms of Use"
+      eyebrow={t("terms.eyebrow")}
+      title={t("terms.title")}
       intro={(
         <>
-          <p>Welcome to Desi Truck Trader. We're a Canadian marketplace for commercial trucks, cars and light vehicles, and truck parts and accessories. We also serve people in the United States, and many of our users are part of the Punjabi and South Asian trucking community.</p>
+          <p>Welcome to Desi Truck Trader. We're a marketplace for commercial trucks, cars and light vehicles, and truck parts and accessories. We serve buyers and sellers in Canada, the United States, the United Kingdom, European Union countries, India, and the United Arab Emirates, including Dubai. Many of our users are part of the Punjabi and South Asian trucking community.</p>
           <p>These terms explain the rules for using our site. We've tried to keep them simple. By using the site, you agree to them. To learn how we handle your personal information, see our <Link to="/privacy">Privacy Policy</Link>.</p>
+          <p>{t("footer.priceNote")}</p>
+          {lang !== "en" && <p>{t("terms.englishNote")}</p>}
         </>
       )}
-      sections={sections}
+      sections={[...translated, countries, prices]}
       closing={(
         <>
           <p>Effective date: December 2026.</p>

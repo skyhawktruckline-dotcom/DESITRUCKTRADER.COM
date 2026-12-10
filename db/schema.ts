@@ -64,7 +64,7 @@ export const listings = mysqlTable(
     // Top-level group. Backward compatible: every existing row defaults to commercial-trucks
     // (migration 0002 moves existing "cars-suvs" rows to cars-light). bodyType is only set for cars-light.
     // "motorcycles" (migration 0004): free for private sellers like cars-light; motorcycles store category "other" and bodyType = motorcycle type.
-    vehicleGroup: mysqlEnum("vehicleGroup", ["commercial-trucks", "cars-light", "motorcycles"]).default("commercial-trucks").notNull(),
+    vehicleGroup: mysqlEnum("vehicleGroup", ["commercial-trucks", "cars-light", "motorcycles", "farm"]).default("commercial-trucks").notNull(),
     bodyType: varchar("bodyType", { length: 30 }),
     year: int("year").notNull(),
     make: varchar("make", { length: 80 }).notNull(),
@@ -72,9 +72,20 @@ export const listings = mysqlTable(
     price: int("price").notNull(),
     usage: varchar("usage", { length: 60 }).notNull(),
     location: varchar("location", { length: 120 }).notNull(),
-    // Country ("CA" | "US", default CA) and 2-letter state/province code (ON, BC, TX, ...). `location` stays the free-text city line.
+    // Country code (default CA) and region code (ON, BC, TX, ENG, PB, ...). `location` stays the legacy free-text line.
     country: varchar("country", { length: 2 }).default("CA").notNull(),
-    region: varchar("region", { length: 2 }),
+    region: varchar("region", { length: 8 }),
+    // Additive listing fields. Null on old rows: city is backfilled from location, and the app treats
+    // a null currency as CAD (USD when country is already US), null odometer unit as km, and null drive as LHD.
+    city: varchar("city", { length: 120 }),
+    currency: varchar("currency", { length: 3 }).default("CAD"),
+    odometer: int("odometer"),
+    odometerUnit: varchar("odometerUnit", { length: 8 }).default("km"),
+    driveSide: varchar("driveSide", { length: 3 }).default("LHD"),
+    descriptionLang: varchar("descriptionLang", { length: 12 }),
+    // Indian farm listings: engine horsepower and 2WD/4WD. Null for every other listing.
+    engineHp: int("engineHp"),
+    driveType: varchar("driveType", { length: 8 }),
     condition: mysqlEnum("condition", ["used", "new", "certified"]).default("used").notNull(),
     description: text("description").notNull(),
     sellerName: varchar("sellerName", { length: 120 }).notNull(),

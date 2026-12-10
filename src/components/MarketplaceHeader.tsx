@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { Heart, Menu, Plus, Truck, UserRound } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { CountrySelector } from "@/components/CountrySelector";
+import { useI18n } from "@/i18n/i18n-context";
 import {
   Sheet,
   SheetContent,
@@ -14,6 +15,7 @@ import {
 type Props = { savedCount?: number; onSaved?: () => void };
 
 export function MarketplaceHeader({ savedCount = 0, onSaved }: Props) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const { user, isAuthenticated } = useAuth();
   const navigate = useNavigate();
@@ -48,53 +50,53 @@ export function MarketplaceHeader({ savedCount = 0, onSaved }: Props) {
 
   return (
     <header className="site-header">
-      <Link to="/" className="brand" aria-label="Desi Truck Trader home">
+      <Link to="/" className="brand" aria-label={t("nav.home")}>
         <Truck aria-hidden="true" />
         <span>DESI <strong>TRUCK TRADER</strong></span>
       </Link>
 
       <nav className="desktop-nav" aria-label="Main navigation">
-        <button type="button" className="nav-browse" onClick={() => goSection("inventory")}>Browse</button>
-        <button type="button" onClick={() => goGroup("commercial-trucks")}>Commercial Trucks</button>
-        <button type="button" onClick={() => goGroup("cars-light")}>Cars &amp; Light Vehicles</button>
-        <button type="button" onClick={() => goGroup("motorcycles")}>Motorcycles</button>
-        <Link to="/parts" className={location.pathname.startsWith("/parts") || location.pathname.startsWith("/business") ? "is-current" : undefined}>Parts &amp; Services</Link>
-        <button type="button" onClick={() => goSection("pricing")}>Pricing</button>
+        <button type="button" className="nav-browse" onClick={() => goSection("inventory")}>{t("nav.browse")}</button>
+        <button type="button" onClick={() => goGroup("commercial-trucks")}>{t("nav.trucks")}</button>
+        <button type="button" onClick={() => goGroup("cars-light")}>{t("nav.cars")}</button>
+        <button type="button" onClick={() => goGroup("motorcycles")}>{t("nav.motorcycles")}</button>
+        <Link to="/parts" className={location.pathname.startsWith("/parts") || location.pathname.startsWith("/business") ? "is-current" : undefined}>{t("nav.parts")}</Link>
+        <button type="button" onClick={() => goSection("pricing")}>{t("nav.pricing")}</button>
       </nav>
 
       <div className="header-actions">
         <CountrySelector />
-        <button type="button" className="saved-link desktop-only" onClick={saved} aria-label={`Saved listings, ${savedCount} items`}>
+        <button type="button" className="saved-link desktop-only" onClick={saved} aria-label={`${t("nav.saved")}, ${savedCount}`}>
           <Heart size={18} aria-hidden="true" />
-          <span>Saved</span>
+          <span>{t("nav.saved")}</span>
           {isAuthenticated && savedCount > 0 && <span className="saved-count">{savedCount}</span>}
         </button>
         <button type="button" className="account-link desktop-only" onClick={account}>
           <UserRound size={18} aria-hidden="true" />
-          <span>{isAuthenticated ? user?.name || "My account" : "Sign in"}</span>
+          <span>{isAuthenticated ? user?.name || t("nav.account") : t("nav.signIn")}</span>
         </button>
-        <Link to="/post" className="post-button desktop-only"><Plus size={18} /> Post a listing</Link>
+        <Link to="/post" className="post-button desktop-only"><Plus size={18} /> {t("nav.post")}</Link>
 
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
-            <button type="button" className="mobile-menu-button" aria-label="Open menu"><Menu /></button>
+            <button type="button" className="mobile-menu-button" aria-label={t("nav.menu")}><Menu /></button>
           </SheetTrigger>
           <SheetContent className="mobile-menu" side="right" aria-describedby={undefined}>
             <SheetHeader>
               <SheetTitle className="mobile-menu-title">DESI TRUCK TRADER</SheetTitle>
             </SheetHeader>
             <nav className="mobile-nav" aria-label="Mobile navigation">
-              <button type="button" onClick={() => goSection("inventory")}>Browse inventory</button>
-              <button type="button" onClick={() => goGroup("commercial-trucks")}>Commercial Trucks</button>
-              <button type="button" onClick={() => goGroup("cars-light")}>Cars &amp; Light Vehicles</button>
-              <button type="button" onClick={() => goGroup("motorcycles")}>Motorcycles</button>
-              <Link to="/parts" onClick={() => setOpen(false)}>Parts &amp; Services</Link>
-              <Link to="/advertise" onClick={() => setOpen(false)}>Advertise your business</Link>
-              <button type="button" onClick={() => goSection("how-it-works")}>How it works</button>
-              <button type="button" onClick={() => goSection("pricing")}>Pricing</button>
-              <button type="button" onClick={saved}>Saved listings <span>{savedCount}</span></button>
-              <button type="button" onClick={account}>{isAuthenticated ? "My dashboard" : "Sign in"}</button>
-              <Link to="/post" className="mobile-post" onClick={() => setOpen(false)}><Plus /> Post a listing</Link>
+              <button type="button" onClick={() => goSection("inventory")}>{t("nav.inventory")}</button>
+              <button type="button" onClick={() => goGroup("commercial-trucks")}>{t("nav.trucks")}</button>
+              <button type="button" onClick={() => goGroup("cars-light")}>{t("nav.cars")}</button>
+              <button type="button" onClick={() => goGroup("motorcycles")}>{t("nav.motorcycles")}</button>
+              <Link to="/parts" onClick={() => setOpen(false)}>{t("nav.parts")}</Link>
+              <Link to="/advertise" onClick={() => setOpen(false)}>{t("nav.advertise")}</Link>
+              <button type="button" onClick={() => goSection("how-it-works")}>{t("nav.how")}</button>
+              <button type="button" onClick={() => goSection("pricing")}>{t("nav.pricing")}</button>
+              <button type="button" onClick={saved}>{t("nav.saved")} <span>{savedCount}</span></button>
+              <button type="button" onClick={account}>{isAuthenticated ? t("nav.dashboard") : t("nav.signIn")}</button>
+              <Link to="/post" className="mobile-post" onClick={() => setOpen(false)}><Plus /> {t("nav.post")}</Link>
             </nav>
           </SheetContent>
         </Sheet>

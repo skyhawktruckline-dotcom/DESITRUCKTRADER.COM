@@ -1,6 +1,8 @@
 import { useMemo } from "react";
 import { MapPin, Truck } from "lucide-react";
 import { formatPrice, type ListingView } from "@contracts/marketplace";
+import { resolveCurrency } from "@contracts/money";
+import { formatListingPlace } from "@contracts/markets";
 import { useListingPricesUnlocked } from "@/hooks/useListingPriceGate";
 import { groupOfListing } from "@/carCategories";
 import { ListingPrice } from "@/components/ListingPrice";
@@ -27,10 +29,10 @@ export function FeaturedBanner({ listings, onOpen }: Props) {
         {listing.imageUrls[0] ? <img src={listing.imageUrls[0]} alt="" loading="lazy" /> : <span className="banner-fallback"><Truck aria-hidden="true" /></span>}
         <span className="banner-text">
           <strong>{listing.year} {listing.make} {listing.model}</strong>
-          <small><MapPin size={12} aria-hidden="true" />{listing.location}</small>
+          <small><MapPin size={12} aria-hidden="true" />{formatListingPlace(listing)}</small>
         </span>
       </button>
-      {copy ? <span className="banner-price">{pricesUnlocked ? formatPrice(listing.price, listing.country) : "See price"}</span> : <ListingPrice listing={listing} className="banner-price" />}
+      {copy ? <span className="banner-price">{pricesUnlocked ? formatPrice(listing.price, resolveCurrency(listing)) : "See price"}</span> : <ListingPrice listing={listing} className="banner-price" />}
       {listing.inBanner && <span className="banner-tag">Promoted</span>}
     </article>
   ));

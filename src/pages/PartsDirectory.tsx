@@ -9,12 +9,13 @@ import { useCountry } from "@/hooks/useCountry";
 import { usePricingUnlocked } from "@/hooks/usePricingGate";
 import { businessTypeLabel, businessTypes, type BusinessTypeId } from "@contracts/business";
 import { formatMoney, getPricing } from "@contracts/pricing";
-import { regionName } from "@contracts/regions";
+import { asCountry, regionName } from "@contracts/regions";
 import "./parts.css";
 
 /** Parts & Services directory: tire shops, parts stores, repair shops and other businesses with a featured storefront. */
 export default function PartsDirectory() {
-  const [country] = useCountry();
+  const [browseCountry] = useCountry();
+  const country = asCountry(browseCountry);
   const [region, setRegion] = useState("");
   const [type, setType] = useState<BusinessTypeId | "">("");
   // A region from the other country doesn't apply: reset it when the country changes (render-time, no effect).

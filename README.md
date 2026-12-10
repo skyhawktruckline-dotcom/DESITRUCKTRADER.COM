@@ -58,6 +58,14 @@ nothing below has been exercised end to end: boost and subscription Checkout, th
 before going live.** No real Stripe charge, Railway deployment, public domain connection, or GoDaddy DNS change has been performed.
 
 
+## Countries, currency, distance and languages
+
+Listings can be posted in Canada, the United States, the United Kingdom, EU member countries, India and the UAE (including Dubai). Existing rows stay Canada / CAD / kilometres / left-hand drive unless a row was already marked `country = US`, in which case its price currency is USD. See the notes at the top of `db/migrations/0007_multi_country.sql`. That migration is applied by the normal startup migrator. Do not run it by hand against production.
+
+Buyers can filter by country (including All, on every vehicle tab), switch kilometres and miles, and see an approximate price in CAD, USD, GBP, EUR, INR or AED. The word on the converted figure is "approx." Platform fees and Stripe checkout are unchanged and still use the Canada and United States price tables.
+
+The language menu follows the selected country. In India it also follows the selected state (`contracts/languages.ts`). Listing descriptions are not machine-translated.
+
 ## US / Canada support
 
 - **Country selector** (header, default Canada). Stored in `localStorage["dtt_country"]` and the `?country=CA|US` URL parameter (`src/hooks/useCountry.ts`). It filters listings (server side, `listings.list({ country })`), drives which prices are shown and which currency checkout uses.

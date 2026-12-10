@@ -10,7 +10,7 @@ import { useCountry } from "@/hooks/useCountry";
 import { usePricingUnlocked } from "@/hooks/usePricingGate";
 import { businessTypes, type BusinessTypeId, type BusinessView } from "@contracts/business";
 import { formatMoney, getPricing } from "@contracts/pricing";
-import { COUNTRIES, type CountryCode } from "@contracts/regions";
+import { COUNTRIES, asCountry, type CountryCode } from "@contracts/regions";
 import "./parts.css";
 
 type Form = {
@@ -49,7 +49,8 @@ export default function Advertise() {
 }
 
 function AdvertiseForm({ profile }: { profile: BusinessView | null | undefined }) {
-  const [country] = useCountry();
+  const [browseCountry] = useCountry();
+  const country: CountryCode = asCountry(browseCountry);
   const [form, setForm] = useState<Form>(() => fromProfile(profile, country));
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);

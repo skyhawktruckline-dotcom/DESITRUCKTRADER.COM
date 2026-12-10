@@ -11,6 +11,7 @@ export const vehicleGroups = [
   { id: "commercial-trucks", label: "Commercial Trucks", shortLabel: "Commercial Trucks", typeLabel: "Type" },
   { id: "cars-light", label: "Cars & Light Vehicles", shortLabel: "Cars & Light Vehicles", typeLabel: "Body type" },
   { id: "motorcycles", label: "Motorcycles", shortLabel: "Motorcycles", typeLabel: "Motorcycle type" },
+  { id: "farm", label: "Farm vehicles", shortLabel: "Farm", typeLabel: "Equipment" },
 ] as const;
 
 export type VehicleGroupId = (typeof vehicleGroups)[number]["id"];
@@ -21,7 +22,7 @@ export const CARS_LIGHT_CATEGORY: CategoryId = "cars-suvs";
 
 /** Group for a stored listing. Old rows (no vehicleGroup) derive it from `category`. */
 export function groupOfListing(listing: { category: string; vehicleGroup?: string | null }): VehicleGroupId {
-  if (listing.vehicleGroup === "cars-light" || listing.vehicleGroup === "commercial-trucks" || listing.vehicleGroup === "motorcycles") return listing.vehicleGroup;
+  if (listing.vehicleGroup === "cars-light" || listing.vehicleGroup === "commercial-trucks" || listing.vehicleGroup === "motorcycles" || listing.vehicleGroup === "farm") return listing.vehicleGroup;
   return listing.category === CARS_LIGHT_CATEGORY ? "cars-light" : DEFAULT_VEHICLE_GROUP;
 }
 
