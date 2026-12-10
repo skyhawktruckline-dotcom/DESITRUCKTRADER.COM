@@ -398,8 +398,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 .post-form-panel textarea { resize: vertical; line-height: 1.6; }
 .input-prefix { position: relative; }
-.input-prefix > span { position: absolute; top: 50%; left: 12px; z-index: 1; transform: translateY(-50%); font-weight: 400; }
-.input-prefix input { padding-left: 28px; }
+.input-prefix > span { position: absolute; top: 50%; inset-inline-start: 12px; z-index: 1; transform: translateY(-50%); font-weight: 700; font-size: 0.75rem; letter-spacing: 0.02em; }
+.input-prefix input { padding-inline-start: 3.4rem; }
 .usage-input { display: grid; grid-template-columns: minmax(0, 1fr) minmax(140px, 0.8fr); gap: 8px; }
 .usage-input select { cursor: pointer; }
 .photo-upload { margin-bottom: 24px; border: 1px dashed var(--color-muted); border-radius: 8px; background: var(--color-surface); padding: 18px; }
