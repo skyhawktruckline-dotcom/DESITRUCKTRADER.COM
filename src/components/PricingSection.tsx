@@ -4,6 +4,7 @@ import markup from "@/pricing/pricing-section.html?raw";
 import gateScript from "@/pricing/pricing-gate.js?raw";
 import "@/pricing/pricing-section.css";
 import { useCountry } from "@/hooks/useCountry";
+import { asCountry } from "@contracts/regions";
 import { formatMoney, getPricing, type CountryCode } from "@contracts/pricing";
 
 // The marketing pricing section (plans, boosts, Featured Dealer add-on, FAQ) plus the lead form that
@@ -35,7 +36,9 @@ function applyCountry(root: HTMLElement, country: CountryCode) {
 
 export function PricingSection() {
   const navigate = useNavigate();
-  const [country] = useCountry();
+  const [browseCountry] = useCountry();
+  // Platform fees stay on the existing Canada / United States price tables. Other markets display the Canadian table.
+  const country: CountryCode = asCountry(browseCountry);
   const root = useRef<HTMLDivElement | null>(null);
 
   // Fill the container ourselves (instead of dangerouslySetInnerHTML) so React never re-creates the

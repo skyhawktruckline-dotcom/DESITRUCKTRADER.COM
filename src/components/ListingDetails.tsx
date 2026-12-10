@@ -1,19 +1,26 @@
 import { useState, type FormEvent } from "react";
 import { Check, Mail, MapPin, Phone, Share2, Truck } from "lucide-react";
 import { categories, formatPrice, type ListingView } from "@contracts/marketplace";
+import { resolveCurrency } from "@contracts/money";
+import { ListingDrive, ListingMileage, ListingPlace, OriginalLanguageNote } from "@/components/ListingFacts";
 import { ListingPrice } from "@/components/ListingPrice";
+import { useI18n } from "@/i18n/i18n-context";
 import { useListingPricesUnlocked } from "@/hooks/useListingPriceGate";
 import { motorcycleTypeLabel } from "@/motorcycleCategories";
+import { farmTypeLabel } from "@contracts/farm";
 import { trpc } from "@/providers/trpc";
 
 export function ListingDetails({ listing }: { listing: ListingView }) {
   const [image, setImage] = useState(0);
   const [sent, setSent] = useState(false);
   const [shared, setShared] = useState(false);
+  const { t } = useI18n();
   const pricesUnlocked = useListingPricesUnlocked();
   const [form, setForm] = useState({ name: "", email: "", message: `Hi, I'm interested in the ${listing.title}. Is it still available?` });
   const inquire = trpc.listings.inquire.useMutation({ onSuccess: () => setSent(true) });
-  const category = listing.vehicleGroup === "motorcycles"
+  const category = listing.vehicleGroup === "farm"
+    ? `${t("nav.farm")}${farmTypeLabel(listing.bodyType) ? ` · ${farmTypeLabel(listing.bodyType)}` : ""}`
+    : listing.vehicleGroup === "motorcycles"
     ? `Motorcycles${motorcycleTypeLabel(listing.bodyType) ? ` · ${motorcycleTypeLabel(listing.bodyType)}` : ""}`
     : categories.find((item) => item.id === listing.category)?.label;
 
@@ -25,7 +32,7 @@ export function ListingDetails({ listing }: { listing: ListingView }) {
   const share = async () => {
     const url = `${window.location.origin}/#listing-${listing.id}`;
     try {
-      if (navigator.share) await navigator.share({ title: listing.title, text: pricesUnlocked ? `${listing.title} — ${formatPrice(listing.price, listing.country)}` : listing.title, url });
+      if (navigator.share) await navigator.share({ title: listing.title, text: pricesUnlocked ? `${listing.title} — ${formatPrice(listing.price, resolveCurrency(listing))}` : listing.title, url });
       else await navigator.clipboard.writeText(url);
       setShared(true);
       window.setTimeout(() => setShared(false), 2000);
@@ -56,27 +63,28 @@ export function ListingDetails({ listing }: { listing: ListingView }) {
         <div className="details-kicker"><span>{category}</span><span>DT-{String(listing.id).padStart(4, "0")}</span></div>
         <h2>{listing.title}</h2>
         <div className="details-price"><ListingPrice listing={listing} suffix /></div>
-        <div className="details-meta"><span>{listing.year}</span><span>{listing.usage}</span><span>{listing.condition}</span></div>
-        <p className="details-location"><MapPin size={17} />{listing.location}</p>
+        <div className="details-meta"><span>{listing.year}</span><ListingMileage listing={listing} />{listing.engineHp ? <span>{listing.engineHp} HP</span> : null}{listing.driveType ? <span>{listing.driveType}</span> : null}<span>{t(listing.condition === "new" ? "filter.new" : listing.condition === "certified" ? "filter.certified" : "filter.used")}</span><ListingDrive listing={listing} /></div>
+        <p className="details-location"><MapPin size={17} /><ListingPlace listing={listing} /></p>
+        <OriginalLanguageNote listing={listing} />
         <p className="details-description">{listing.description}</p>
         <div className="seller-row">
-          <div><span>Seller</span><strong>{listing.sellerName}</strong></div>
-          <button type="button" onClick={share}><Share2 size={17} />{shared ? "Link copied" : "Share"}</button>
+          <div><span>{t("listing.seller")}</span><strong>{listing.sellerName}</strong></div>
+          <button type="button" onClick={share}><Share2 size={17} />{shared ? t("listing.copied") : t("listing.share")}</button>
         </div>
         {listing.sellerPhone && <a className="phone-link" href={`tel:${listing.sellerPhone}`}><Phone size={18} />{listing.sellerPhone}</a>}
 
         {sent ? (
-          <div className="inquiry-success" role="status"><Check /><div><strong>Enquiry received</strong><p>Your message is now available in the seller's dashboard.</p></div></div>
+          <div className="inquiry-success" role="status"><Check /><div><strong>{t("listing.received")}</strong><p>{t("listing.receivedBody")}</p></div></div>
         ) : (
           <form className="inquiry-form" onSubmit={submit}>
-            <h3><Mail size={19} /> Contact the seller</h3>
+            <h3><Mail size={19} /> {t("listing.contact")}</h3>
             <div className="inquiry-two-col">
-              <label>Name<input required minLength={2} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
-              <label>Email<input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
+              <label>{t("listing.name")}<input required minLength={2} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
+              <label>{t("listing.email")}<input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
             </div>
-            <label>Message<textarea required minLength={10} rows={3} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} /></label>
-            {inquire.error && <p className="form-error" role="alert">We couldn't send your message. Please try again.</p>}
-            <button type="submit" className="primary-button" disabled={inquire.isPending}>{inquire.isPending ? "Sending…" : "Send enquiry"}</button>
+            <label>{t("listing.message")}<textarea required minLength={10} rows={3} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} /></label>
+            {inquire.error && <p className="form-error" role="alert">{t("listing.sendFail")}</p>}
+            <button type="submit" className="primary-button" disabled={inquire.isPending}>{inquire.isPending ? t("listing.sending") : t("listing.send")}</button>
           </form>
         )}
       </div>

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, MapPin, Pause, Play } from "lucide-react";
 import { formatPrice, type ListingView } from "@contracts/marketplace";
+import { resolveCurrency } from "@contracts/money";
+import { formatListingPlace } from "@contracts/markets";
 import { ListingPrice } from "@/components/ListingPrice";
 import { useListingPricesUnlocked } from "@/hooks/useListingPriceGate";
 
@@ -91,7 +93,7 @@ export function FeaturedCarousel({ listings, onOpen }: Props) {
             <p className="featured-category">{current.category.replace("-", " / ")}</p>
             <h3>{current.title}</h3>
             <ListingPrice listing={current} className="featured-price" />
-            <p className="featured-meta">{current.usage} <span>·</span> <MapPin size={15} /> {current.location}</p>
+            <p className="featured-meta">{current.usage} <span>·</span> <MapPin size={15} /> {formatListingPlace(current)}</p>
             <p className="featured-seller">Advertised by <strong>{current.sellerName}</strong></p>
             <button type="button" className="mint-button" onClick={() => onOpen(current)}>View this listing <ArrowRight /></button>
           </div>
@@ -105,7 +107,7 @@ export function FeaturedCarousel({ listings, onOpen }: Props) {
         </div>
       </div>
 
-      {featured.length > 1 && <div className="featured-queue" aria-label="Choose a featured listing">{featured.map((listing, itemIndex) => <button type="button" key={listing.id} className={itemIndex === index ? "active" : ""} onClick={() => setIndex(itemIndex)} aria-current={itemIndex === index ? "true" : undefined}><span>{String(itemIndex + 1).padStart(2, "0")}</span><strong>{listing.make} {listing.model}</strong><small>{pricesUnlocked ? formatPrice(listing.price, listing.country) : `${listing.year} · ${listing.location}`}</small></button>)}</div>}
+      {featured.length > 1 && <div className="featured-queue" aria-label="Choose a featured listing">{featured.map((listing, itemIndex) => <button type="button" key={listing.id} className={itemIndex === index ? "active" : ""} onClick={() => setIndex(itemIndex)} aria-current={itemIndex === index ? "true" : undefined}><span>{String(itemIndex + 1).padStart(2, "0")}</span><strong>{listing.make} {listing.model}</strong><small>{pricesUnlocked ? formatPrice(listing.price, resolveCurrency(listing)) : `${listing.year} · ${formatListingPlace(listing)}`}</small></button>)}</div>}
     </section>
   );
 }

@@ -49,7 +49,7 @@ body {
   overflow-x: hidden;
   background: var(--color-page);
   color: var(--color-ink);
-  font-family: "Inter Variable", sans-serif;
+  font-family: "Inter Variable", "Noto Sans Devanagari", "Noto Sans Gurmukhi", "Noto Sans Arabic", "Noto Sans Gujarati", "Noto Sans Tamil", "Noto Sans Kannada", "Noto Sans Malayalam", "Noto Sans Bengali", "Noto Sans Telugu", "Noto Sans Oriya", sans-serif;
   font-size: 16px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
@@ -845,3 +845,53 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 
 .vin-strip-link { color: inherit; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+
+.locale-controls { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.locale-controls select, .header-actions select {
+  max-width: 9.5rem;
+  min-height: 34px;
+  border: 1px solid oklch(0.99 0.004 250 / 0.35);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  padding: 0 6px;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+.locale-controls option, .filter-panel option { color: var(--primitive-ink); }
+.price-stack { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.price-approx { color: var(--color-muted); font-family: "Noto Sans Mono", monospace; font-size: 0.72rem; font-weight: 600; letter-spacing: 0; }
+.drive-badge { text-transform: none; }
+.original-language { margin: 0 0 8px; color: var(--color-muted); font-size: 0.82rem; }
+.filter-note { margin: 6px 0 0; color: var(--color-muted); font-size: 0.75rem; }
+.unit-toggle { display: inline-flex; border: 1px solid var(--color-line); border-radius: 6px; overflow: hidden; }
+.unit-toggle button { min-height: 36px; border: 0; background: transparent; padding: 0 12px; font-weight: 700; }
+.unit-toggle button[aria-pressed="true"] { background: var(--primitive-navy); color: var(--primitive-paper); }
+.cookie-banner {
+  position: fixed;
+  z-index: 80;
+  inset-inline: 12px;
+  bottom: 12px;
+  display: grid;
+  gap: 12px;
+  max-width: 720px;
+  margin-inline: auto;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--primitive-navy);
+  color: var(--primitive-paper);
+  box-shadow: 0 16px 40px oklch(0.15 0.02 260 / 0.35);
+}
+.cookie-banner p { margin: 4px 0 0; font-size: 0.9rem; }
+.cookie-settings { display: grid; gap: 8px; margin: 0; border: 1px solid oklch(0.99 0.004 250 / 0.2); border-radius: 8px; padding: 10px; }
+.cookie-settings label { display: flex; gap: 8px; align-items: flex-start; font-size: 0.85rem; }
+.cookie-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.cookie-actions button { min-height: 40px; border-radius: 6px; border: 1px solid oklch(0.99 0.004 250 / 0.35); background: transparent; color: inherit; padding: 0 12px; font-weight: 700; }
+.footer-text-button { border: 0; background: transparent; color: inherit; padding: 0; text-align: start; font: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.punjab-chip { margin-top: 8px; min-height: 36px; border: 1px solid var(--color-accent); border-radius: 999px; background: transparent; color: var(--primitive-navy); padding: 0 14px; font-weight: 800; }
+.punjab-chip.is-active { background: var(--color-accent); }
+.punjab-entry { display: flex; align-items: center; gap: 14px; width: min(1120px, calc(100% - 40px)); margin: 8px auto 28px; padding: 16px 18px; border: 1px solid var(--color-line); border-left: 4px solid var(--color-accent); border-radius: 10px; background: var(--color-surface); text-align: start; }
+.punjab-entry strong { display: block; color: var(--primitive-navy); font-size: 1.05rem; }
+.punjab-entry small { color: var(--color-muted); }
+html[dir="rtl"] .price-stack { align-items: flex-end; }
+html[dir="rtl"] .cookie-banner, html[dir="rtl"] .site-footer, html[dir="rtl"] .filter-panel { text-align: start; }

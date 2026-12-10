@@ -1,7 +1,9 @@
-import { Bike, Car, Truck } from "lucide-react";
+import { Bike, Car, Tractor, Truck } from "lucide-react";
 import type { CategoryId } from "@contracts/marketplace";
-import { vehicleGroups, carTypes, getCarMakes, getCarModels, commercialMakes, commercialModels, commercialTypeOptions, type VehicleGroupId } from "@/carCategories";
+import { carTypes, getCarMakes, getCarModels, commercialMakes, commercialModels, commercialTypeOptions, type VehicleGroupId } from "@/carCategories";
 import { motorcycleTypes, getMotorcycleMakes, getMotorcycleModels } from "@/motorcycleCategories";
+import { farmTypes, farmMakes, farmModels } from "@contracts/farm";
+import { useI18n } from "@/i18n/i18n-context";
 import "./VehicleGroupSelector.css";
 
 type TabsProps = {
@@ -15,11 +17,13 @@ type TabsProps = {
 
 /** Top-level Commercial Trucks | Cars & Light Vehicles selector. */
 export function VehicleGroupTabs({ value, onChange, allowAll = false, variant = "light", label = "Vehicle category" }: TabsProps) {
+  const { t } = useI18n();
   const tabs = [
-    ...(allowAll ? [{ id: "all" as const, label: "All", Icon: null }] : []),
-    { id: "commercial-trucks" as const, label: vehicleGroups[0].label, Icon: Truck },
-    { id: "cars-light" as const, label: vehicleGroups[1].label, Icon: Car },
-    { id: "motorcycles" as const, label: vehicleGroups[2].label, Icon: Bike },
+    ...(allowAll ? [{ id: "all" as const, label: t("common.all"), Icon: null }] : []),
+    { id: "commercial-trucks" as const, label: t("nav.trucks"), Icon: Truck },
+    { id: "cars-light" as const, label: t("nav.cars"), Icon: Car },
+    { id: "motorcycles" as const, label: t("nav.motorcycles"), Icon: Bike },
+    { id: "farm" as const, label: t("nav.farm"), Icon: Tractor },
   ];
   return (
     <div className={`vgroup-tabs vgroup-${variant}`} role="radiogroup" aria-label={label}>
@@ -48,13 +52,15 @@ type CascadeProps = {
 
 /** Type -> Make -> Model cascading dropdowns for one group. Model options depend on the chosen make. */
 export function VehicleCascade({ group, type, make, model, onChange, idPrefix = "vc", variant = "light", hideType = false }: CascadeProps) {
+  const { t } = useI18n();
   const isCars = group === "cars-light";
   const isMoto = group === "motorcycles";
-  // Cars and Motorcycles both keep their type in FilterState.bodyType and let the make be chosen before a type.
-  const hasOwnTypes = isCars || isMoto;
-  const typeLabel = isCars ? "Body type" : isMoto ? "Motorcycle type" : "Type";
-  const makes = isMoto ? getMotorcycleMakes(type || undefined) : isCars ? getCarMakes(type || undefined) : type ? commercialMakes(type as CategoryId) : [];
-  const models = !make ? [] : isMoto ? getMotorcycleModels(type || undefined, make) : isCars ? getCarModels(type || undefined, make) : commercialModels(type as CategoryId, make);
+  const isFarm = group === "farm";
+  // Cars, motorcycles and farm equipment keep their type in FilterState.bodyType.
+  const hasOwnTypes = isCars || isMoto || isFarm;
+  const typeLabel = isFarm ? t("farm.type") : isCars ? "Body type" : isMoto ? "Motorcycle type" : "Type";
+  const makes = isFarm ? farmMakes(type || undefined) : isMoto ? getMotorcycleMakes(type || undefined) : isCars ? getCarMakes(type || undefined) : type ? commercialMakes(type as CategoryId) : [];
+  const models = !make ? [] : isFarm ? farmModels(type || undefined, make) : isMoto ? getMotorcycleModels(type || undefined, make) : isCars ? getCarModels(type || undefined, make) : commercialModels(type as CategoryId, make);
   const makeDisabled = !hasOwnTypes && !type;
 
   return (
@@ -62,8 +68,10 @@ export function VehicleCascade({ group, type, make, model, onChange, idPrefix = 
       {!hideType && <label htmlFor={`${idPrefix}-type`}>
         <span>{typeLabel}</span>
         <select id={`${idPrefix}-type`} value={type} onChange={(e) => onChange({ type: e.target.value, make: "", model: "" })}>
-          <option value="">{isCars ? "Any body type" : isMoto ? "Any motorcycle type" : "Any type"}</option>
-          {isMoto
+          <option value="">{isFarm ? t("farm.anyType") : isCars ? "Any body type" : isMoto ? "Any motorcycle type" : "Any type"}</option>
+          {isFarm
+            ? farmTypes.map((item) => <option key={item.id} value={item.id}>{t(item.id === "tractor" ? "farm.tractor" : item.id === "combine" ? "farm.combine" : item.id === "trailer" ? "farm.trailer" : "farm.other")}</option>)
+            : isMoto
             ? motorcycleTypes.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)
             : isCars
               ? carTypes.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)

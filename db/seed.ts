@@ -25,11 +25,33 @@ const sampleStorefronts = [
   { slug: "sample-fresno-diesel-repair", name: "Fresno Diesel Repair (sample)", businessType: "repair-shop", tagline: "Diesel engine, DPF and reefer repair", description: "Sample storefront. Full-service diesel repair for class 8 trucks, DPF cleaning, DOT inspections and reefer unit service.", services: "Engine diagnostics\nDPF cleaning\nDOT inspections", phone: "559-555-0190", email: "service@example.com", website: null, address: "Fresno, CA", city: "Fresno", country: "US", region: "CA", sample: true },
 ] as const;
 
+// Sample farm listings. Inserted only when the listings table is empty and SEED_SAMPLE_LISTINGS is on.
+const farmSamples = [
+  { title: "2019 Mahindra 575 DI", category: "other" as const, vehicleGroup: "farm" as const, bodyType: "tractor", year: 2019, make: "Mahindra", model: "575 DI", price: 650000, currency: "INR", usage: "3,200 hours", odometer: 3200, odometerUnit: "hrs", engineHp: 45, driveType: "4WD", location: "Ludhiana", city: "Ludhiana", country: "IN", region: "PB", driveSide: "RHD", descriptionLang: "pa", condition: "used" as const, description: "45 HP four-wheel-drive tractor used on wheat and rice land around Ludhiana. Sample farm listing for Punjab.", sellerName: "Ludhiana Tractor Yard", sellerEmail: "farm@example.com", sellerPhone: null, status: "active" as const, featured: false, sampleImage: "/images/track-loader.webp" },
+  { title: "2017 Preet 987 Combine", category: "other" as const, vehicleGroup: "farm" as const, bodyType: "combine", year: 2017, make: "Preet", model: "987", price: 1450000, currency: "INR", usage: "1,850 hours", odometer: 1850, odometerUnit: "hrs", engineHp: 101, driveType: "2WD", location: "Bathinda", city: "Bathinda", country: "IN", region: "PB", driveSide: "RHD", descriptionLang: "pa", condition: "used" as const, description: "Self-propelled combine harvester with 101 HP, used for wheat in southern Punjab. Sample farm listing.", sellerName: "Malwa Harvest Sales", sellerEmail: "harvest@example.com", sellerPhone: null, status: "active" as const, featured: false, sampleImage: "/images/excavator-yellow.webp" },
+  { title: "2021 Tractor trailer trolley", category: "other" as const, vehicleGroup: "farm" as const, bodyType: "trailer", year: 2021, make: "Mahindra", model: "Trolley", price: 185000, currency: "INR", usage: "900 hours", odometer: 900, odometerUnit: "hrs", location: "Moga", city: "Moga", country: "IN", region: "PB", driveSide: "RHD", descriptionLang: "en", condition: "used" as const, description: "Hydraulic farm trolley for a tractor, used to haul grain and fodder. Sample farm listing from Punjab.", sellerName: "Moga Implements", sellerEmail: "trolley@example.com", sellerPhone: null, status: "active" as const, featured: false },
+];
+
+const internationalSamples = [
+  { title: "2018 Volvo FH 460", category: "trucks" as const, year: 2018, make: "Volvo", model: "FH 460", price: 28500, currency: "GBP", usage: "612,000 km", odometer: 612000, odometerUnit: "km", location: "Birmingham", city: "Birmingham", country: "GB", region: "ENG", driveSide: "RHD", descriptionLang: "en", condition: "used" as const, description: "Right-hand drive tractor unit with a sleeper cab and a documented service history. Sample launch listing for the United Kingdom.", sellerName: "Midlands Truck Sales", sellerEmail: "uk@example.com", sellerPhone: null, status: "active" as const, featured: false, sampleImage: "/images/sleeper-white.webp" },
+  { title: "2020 BharatBenz 1923 Tipper", category: "trucks" as const, year: 2020, make: "BharatBenz", model: "1923", price: 2450000, currency: "INR", usage: "186,000 km", odometer: 186000, odometerUnit: "km", location: "Ludhiana", city: "Ludhiana", country: "IN", region: "PB", driveSide: "RHD", descriptionLang: "pa", condition: "used" as const, description: "Right-hand drive tipper used on regional work around Punjab. Sample launch listing. Shown in the original language.", sellerName: "Punjab Truck Yard", sellerEmail: "in@example.com", sellerPhone: null, status: "active" as const, featured: false, sampleImage: "/images/box-truck.webp" },
+  { title: "2019 Mercedes-Benz Actros 1845", category: "trucks" as const, year: 2019, make: "Mercedes-Benz", model: "Actros 1845", price: 39000, currency: "EUR", usage: "540,000 km", odometer: 540000, odometerUnit: "km", location: "Hamburg", city: "Hamburg", country: "DE", region: "HH", driveSide: "LHD", descriptionLang: "de", condition: "used" as const, description: "Left-hand drive highway tractor with a sleeper cab. Sample launch listing for Germany. The description is in the original language.", sellerName: "Hafen Truck GmbH", sellerEmail: "de@example.com", sellerPhone: null, status: "active" as const, featured: false, sampleImage: "/images/hero-semi.webp" },
+  { title: "2021 Toyota Hilux Double Cab", category: "trucks" as const, year: 2021, make: "Toyota", model: "Hilux", price: 78000, currency: "AED", usage: "92,000 km", odometer: 92000, odometerUnit: "km", location: "Dubai", city: "Dubai", country: "AE", region: "DU", driveSide: "LHD", descriptionLang: "en", condition: "used" as const, description: "Left-hand drive double cab used in Dubai. Sample launch listing for the United Arab Emirates.", sellerName: "Dubai Light Trucks", sellerEmail: "ae@example.com", sellerPhone: null, status: "active" as const, featured: false, sampleImage: "/images/pickup-silver.webp" },
+];
+
 export async function seedMarketplace() {
   const db = getDb();
   const existing = await db.select().from(listings).limit(1);
   if (!existing.length) {
-    await db.insert(listings).values(samples.map((sample) => ({ ...sample })));
+    const rows = [...samples, ...internationalSamples, ...farmSamples].map((sample) => ({
+      ...sample,
+      currency: "currency" in sample && sample.currency ? sample.currency : sample.country === "US" ? "USD" : "CAD",
+      city: "city" in sample && sample.city ? sample.city : sample.location.split(",")[0].trim(),
+      driveSide: "driveSide" in sample && sample.driveSide ? sample.driveSide : "LHD",
+      odometerUnit: "odometerUnit" in sample && sample.odometerUnit ? sample.odometerUnit : /hr/i.test(sample.usage) ? "hrs" : "km",
+      descriptionLang: "descriptionLang" in sample && sample.descriptionLang ? sample.descriptionLang : "en",
+    }));
+    await db.insert(listings).values(rows);
     console.log("Added the clearly marked sample listings.");
   }
   const existingBusiness = await db.select().from(businessProfiles).limit(1);

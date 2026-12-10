@@ -1,3 +1,5 @@
+import { formatMoneyAmount, resolveCurrency } from "./money";
+
 export const categories = [
   { id: "all", label: "All vehicles & equipment", shortLabel: "All" },
   { id: "trucks", label: "Trucks & pickups", shortLabel: "Trucks" },
@@ -15,8 +17,8 @@ export type ListingView = {
   ownerId: number | null;
   title: string;
   category: CategoryId;
-  /** Top-level group: "commercial-trucks" (default for all older listings), "cars-light" or "motorcycles". */
-  vehicleGroup?: "commercial-trucks" | "cars-light" | "motorcycles";
+  /** Top-level group: "commercial-trucks" (default for older listings), "cars-light", "motorcycles" or "farm". */
+  vehicleGroup?: "commercial-trucks" | "cars-light" | "motorcycles" | "farm";
   // Set on owner/admin views only: whether the one-time commercial truck listing fee is due/paid/not required.
   feeStatus?: "not-required" | "due" | "paid";
   /** Body/vehicle type id for Cars & Light Vehicles (e.g. "suv", "sedan") and Motorcycles (e.g. "cruiser"); null for commercial trucks. */
@@ -27,6 +29,21 @@ export type ListingView = {
   price: number;
   usage: string;
   location: string;
+  /** City on its own. Older rows are backfilled from `location` and may be null until then. */
+  city?: string | null;
+  /** Seller's asking-price currency. Null on rows from before the column existed; treat as the country's currency, or CAD. */
+  currency?: string | null;
+  odometer?: number | null;
+  /** "km", "mi" or "hrs". Null means kilometres for older rows. */
+  odometerUnit?: string | null;
+  /** "LHD" or "RHD". Null means left-hand drive for older rows. */
+  driveSide?: string | null;
+  /** Language the seller wrote the description in. Not machine-translated. */
+  descriptionLang?: string | null;
+  /** Indian farm listings: engine horsepower. Null for other listings. */
+  engineHp?: number | null;
+  /** Indian farm listings: "2WD" or "4WD". */
+  driveType?: string | null;
   condition: "used" | "new" | "certified";
   description: string;
   sellerName: string;
@@ -38,7 +55,7 @@ export type ListingView = {
   /** Paid Banner/Premium promo end; `inBanner` is true while it runs (the listing scrolls in the front-page banner). */
   bannerUntil?: Date | null;
   inBanner?: boolean;
-  country: string; // "CA" | "US"
+  country: string; // Market country code. Existing rows default to "CA".
   region: string | null;
   sampleImage: string | null;
   createdAt: Date;
@@ -46,10 +63,7 @@ export type ListingView = {
   imageUrls: string[];
 };
 
-// Listing prices are in the listing country's currency (CAD for Canada, USD for the United States).
-export const formatPrice = (price: number, country: string | null | undefined = "CA") =>
-  new Intl.NumberFormat(country === "US" ? "en-US" : "en-CA", {
-    style: "currency",
-    currency: country === "US" ? "USD" : "CAD",
-    maximumFractionDigits: 0,
-  }).format(price);
+// Listing prices use the seller's currency. The second argument may be a currency code (CAD)
+// or a country code (CA, US, …) for older callers. Unknown values become CAD.
+export const formatPrice = (price: number, countryOrCurrency: string | null | undefined = "CA") =>
+  formatMoneyAmount(price, resolveCurrency(countryOrCurrency));

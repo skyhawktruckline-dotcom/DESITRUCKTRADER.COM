@@ -35,8 +35,13 @@ import { groupOfListing, CARS_LIGHT_CATEGORY, type VehicleGroupId } from "@/carC
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { trpc } from "@/providers/trpc";
 import { useAuth } from "@/hooks/useAuth";
-import { useCountry } from "@/hooks/useCountry";
+import { useBrowseRegion, useCountry } from "@/hooks/useCountry";
 import { categories, type ListingView } from "@contracts/marketplace";
+import { MARKETS, asBrowseCountry } from "@contracts/markets";
+import { convertCurrency, resolveCurrency } from "@contracts/money";
+import { useDisplayCurrency } from "@/hooks/usePrefs";
+import { useRates } from "@/hooks/useRates";
+import { useI18n } from "@/i18n/i18n-context";
 
 const emptyFilters: FilterState = { category: "all", maxPrice: "", location: "", region: "", condition: "", group: "all", bodyType: "", make: "", model: "" };
 const categoryIcons = [CircleEllipsis, Truck, CarFront, BusFront, Tractor, Warehouse, Construction];
@@ -53,9 +58,13 @@ export default function Home() {
   const location = useLocation();
   const utils = trpc.useUtils();
   const { isAuthenticated } = useAuth();
-  const [country] = useCountry();
-  // The server filters by the chosen country; the state/province filter is applied below so switching it is instant.
-  const listingsQuery = trpc.listings.list.useQuery({ country });
+  const { t } = useI18n();
+  const [country, setCountry] = useCountry();
+  const [browseRegion, setBrowseRegion] = useBrowseRegion();
+  const [displayCurrency] = useDisplayCurrency();
+  const rates = useRates();
+  // Country filter is sent for every vehicle tab, including All. "All countries" omits it.
+  const listingsQuery = trpc.listings.list.useQuery(country === "ALL" ? {} : { country });
   const favoritesQuery = trpc.listings.favoriteIds.useQuery(undefined, { enabled: isAuthenticated, retry: false });
   const toggleFavorite = trpc.listings.toggleFavorite.useMutation({
     onSuccess: () => utils.listings.favoriteIds.invalidate(),
@@ -99,45 +108,48 @@ export default function Home() {
   if (location.search !== appliedSearch) {
     setAppliedSearch(location.search);
     const group = new URLSearchParams(location.search).get("group");
-    if (group === "commercial-trucks" || group === "cars-light" || group === "motorcycles") {
+    const params = new URLSearchParams(location.search);
+    const punjabTractors = params.get("punjab") === "tractors";
+    if (punjabTractors) {
+      setCountry("IN");
+      setBrowseRegion("PB");
+      setFilters({ ...withGroup(emptyFilters, "farm"), bodyType: "tractor" });
+      setQuery("");
+      setSavedOnly(false);
+    } else if (group === "commercial-trucks" || group === "cars-light" || group === "motorcycles" || group === "farm") {
       setFilters(withGroup(emptyFilters, group));
       setQuery("");
       setSavedOnly(false);
     }
   }
 
-  // Changing country clears the state/province (it belongs to the old country).
-  const [appliedCountry, setAppliedCountry] = useState(country);
-  if (country !== appliedCountry) {
-    setAppliedCountry(country);
-    setFilters((current) => ({ ...current, region: "" }));
-  }
-
   const filtered = useMemo(() => {
+    const priceInDisplay = (item: ListingView) => convertCurrency(item.price, resolveCurrency(item), displayCurrency, rates);
     const needle = query.trim().toLowerCase();
     const locationNeedle = filters.location.trim().toLowerCase();
     const maxPrice = filters.maxPrice ? Number(filters.maxPrice) : Infinity;
     const result = listings.filter((item) => {
-      const searchable = `${item.title} ${item.make} ${item.model} ${item.location} ${item.category}`.toLowerCase();
+      const searchable = `${item.title} ${item.make} ${item.model} ${item.location} ${item.city ?? ""} ${item.category}`.toLowerCase();
+      const place = `${item.city ?? ""} ${item.location}`.toLowerCase();
       return (!needle || searchable.includes(needle)) &&
         (filters.category === "all" || item.category === filters.category) &&
         (filters.group === "all" || groupOfListing(item) === filters.group) &&
         (!filters.bodyType || item.bodyType === filters.bodyType) &&
         (!filters.make || item.make.toLowerCase() === filters.make.toLowerCase()) &&
         (!filters.model || item.model.toLowerCase().includes(filters.model.toLowerCase())) &&
-        item.price <= maxPrice &&
-        (!filters.region || item.region === filters.region) &&
-        (!locationNeedle || item.location.toLowerCase().includes(locationNeedle)) &&
+        priceInDisplay(item) <= maxPrice &&
+        (country === "ALL" || !browseRegion || item.region === browseRegion) &&
+        (!locationNeedle || place.includes(locationNeedle)) &&
         (!filters.condition || item.condition === filters.condition) &&
         (!savedOnly || favoriteIds.includes(item.id));
     });
     return [...result].sort((a, b) => {
-      if (sort === "price-low") return a.price - b.price;
-      if (sort === "price-high") return b.price - a.price;
+      if (sort === "price-low") return priceInDisplay(a) - priceInDisplay(b);
+      if (sort === "price-high") return priceInDisplay(b) - priceInDisplay(a);
       if (sort === "newest") return b.createdAt.getTime() - a.createdAt.getTime();
       return Number(b.featured) - Number(a.featured) || b.createdAt.getTime() - a.createdAt.getTime();
     });
-  }, [listings, query, filters, savedOnly, favoriteIds, sort]);
+  }, [listings, query, filters, savedOnly, favoriteIds, sort, country, browseRegion, displayCurrency, rates]);
 
   const scrollToInventory = () => document.getElementById("inventory")?.scrollIntoView({ behavior: "smooth" });
   const search = (event: FormEvent) => {
@@ -183,21 +195,22 @@ export default function Home() {
         <section className="hero" aria-labelledby="hero-title">
           <div className="hero-grid-bg" aria-hidden="true" />
           <div className="hero-inner">
-            <div className="hero-status"><span className="status-dot" /> {country === "US" ? "Nationwide across the US" : "Canada-wide marketplace"} <span>{country === "US" ? "ALL 50 STATES · PRICES IN USD" : "ALL PROVINCES · PRICES IN CAD"}</span></div>
-            <h1 id="hero-title">TRUCKS. VEHICLES.<br /><span>MACHINERY.</span></h1>
+            <div className="hero-status"><span className="status-dot" /> {t("hero.kicker", { place: country === "ALL" ? t("filter.allCountries") : (MARKETS.find((item) => item.code === country)?.name ?? "Canada") })}</div>
+            <h1 id="hero-title">{t("hero.titleA")}<br /><span>{t("hero.titleB")}</span></h1>
             <div className="hero-lower">
               <div className="hero-search-zone">
-                <p>From the daily drive and the weekend ride to the heavy haul{country === "US" ? ", coast to coast" : ", from BC to the Maritimes"}.<br />Find it. Sell it. Get moving.</p>
+                <p>{t("hero.subtitle")}</p>
                 <div className="hero-vehicle-picker">
                   <VehicleGroupTabs variant="dark" allowAll value={filters.group as VehicleGroupId | "all"} onChange={(group) => setFilters(withGroup(filters, group))} />
                   <FilterCascade filters={filters} onChange={setFilters} idPrefix="hero" variant="dark" />
                 </div>
                 <form className={`hero-search${filters.group === "all" ? "" : " hero-search-compact"}`} onSubmit={search}>
-                  <label className="hero-query"><Search size={21} aria-hidden="true" /><span className="sr-only">Search inventory</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Make, model or keyword" /></label>
-                  {filters.group === "all" && <label className="hero-category"><span className="sr-only">Category</span><select value={filters.category} onChange={(e) => setFilters({ ...filters, category: e.target.value })}>{categories.map((category) => <option value={category.id} key={category.id}>{category.shortLabel}</option>)}</select><ChevronDown size={17} aria-hidden="true" /></label>}
-                  <button type="submit" aria-label="Search listings"><ArrowRight /></button>
+                  <label className="hero-query"><Search size={21} aria-hidden="true" /><span className="sr-only">{t("hero.search")}</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("hero.searchPh")} /></label>
+                  {filters.group === "all" && <label className="hero-category"><span className="sr-only">{t("filter.country")}</span><select aria-label={t("filter.country")} value={country} onChange={(event) => setCountry(asBrowseCountry(event.target.value))}><option value="ALL">{t("filter.allCountries")}</option>{MARKETS.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}</select><ChevronDown size={17} aria-hidden="true" /></label>}
+                  {filters.group === "all" && <label className="hero-category"><span className="sr-only">{t("hero.category")}</span><select value={filters.category} onChange={(e) => setFilters({ ...filters, category: e.target.value })}>{categories.map((category) => <option value={category.id} key={category.id}>{category.shortLabel}</option>)}</select><ChevronDown size={17} aria-hidden="true" /></label>}
+                  <button type="submit" aria-label={t("hero.searchBtn")}><ArrowRight /></button>
                 </form>
-                <div className="hero-proof"><span><Check size={16} /> Commercial trucks</span><span><Check size={16} /> Cars &amp; light vehicles</span><span><Check size={16} /> Motorcycles</span><span><Check size={16} /> Parts &amp; services</span></div>
+                <div className="hero-proof"><span><Check size={16} /> {t("hero.proofTrucks")}</span><span><Check size={16} /> {t("hero.proofCars")}</span><span><Check size={16} /> {t("hero.proofMoto")}</span><span><Check size={16} /> {t("hero.proofParts")}</span></div>
               </div>
               <div className="hero-visual">
                 <img ref={heroImage} src="/images/hero-semi.webp" alt="Red long-haul semi truck" fetchPriority="high" />
@@ -217,37 +230,42 @@ export default function Home() {
         <FeaturedCarousel listings={listings} onOpen={setSelected} />
 
         <section className="category-section" aria-labelledby="category-title">
-          <div className="section-heading-row"><h2 id="category-title">What are you looking for?</h2><p>One marketplace for work and everyday life.</p></div>
+          <div className="section-heading-row"><h2 id="category-title">{t("results.looking")}</h2><p>{t("results.oneMarket")}</p></div>
           <div className="category-ledger">
             {categories.slice(1).map((category, index) => {
               const Icon = categoryIcons[index + 1];
               const count = listings.filter((item) => item.category === category.id && groupOfListing(item) !== "motorcycles").length;
-              return <button type="button" key={category.id} onClick={() => chooseCategory(category.id)}><Icon aria-hidden="true" /><span>{category.shortLabel}</span><small>{String(count).padStart(2, "0")} listings</small><ArrowRight aria-hidden="true" /></button>;
+              return <button type="button" key={category.id} onClick={() => chooseCategory(category.id)}><Icon aria-hidden="true" /><span>{category.shortLabel}</span><small>{String(count).padStart(2, "0")} {t("results.listings")}</small><ArrowRight aria-hidden="true" /></button>;
             })}
           </div>
+          <button type="button" className="punjab-entry" onClick={() => { setCountry("IN"); setBrowseRegion("PB"); setFilters({ ...withGroup(filters, "farm"), bodyType: "tractor" }); scrollToInventory(); }}>
+            <Tractor aria-hidden="true" />
+            <span><strong>{t("farm.punjabTractors")}</strong><small>{t("farm.punjabHint")}</small></span>
+            <ArrowRight aria-hidden="true" />
+          </button>
         </section>
 
         <section className="inventory-section" id="inventory" aria-labelledby="inventory-title">
           <div className="inventory-heading">
-            <div><span className="mono-label">AVAILABLE NOW / {String(listings.length).padStart(2, "0")}</span><h2 id="inventory-title">Explore the marketplace</h2><p>Launch inventory includes clearly marked sample listings.</p></div>
-            <button type="button" className="mobile-filter-trigger" onClick={() => setFiltersOpen(true)}><SlidersHorizontal size={19} /> Filters</button>
+            <div><span className="mono-label">AVAILABLE NOW / {String(listings.length).padStart(2, "0")}</span><h2 id="inventory-title">{t("results.explore")}</h2><p>{t("results.sampleNote")}</p></div>
+            <button type="button" className="mobile-filter-trigger" onClick={() => setFiltersOpen(true)}><SlidersHorizontal size={19} /> {t("results.filters")}</button>
           </div>
           <div className="inventory-layout">
             <aside className="desktop-filters" aria-label="Listing filters"><FilterPanel filters={filters} onChange={setFilters} onClear={clearFilters} /></aside>
             <div className="inventory-results">
               <div className="results-toolbar">
-                <p aria-live="polite"><strong>{filtered.length}</strong> {savedOnly ? "saved " : ""}results {query && <span>for “{query}”</span>}</p>
-                <label>Sort by<select value={sort} onChange={(e) => setSort(e.target.value)}><option value="featured">Featured first</option><option value="newest">Newest first</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></label>
+                <p aria-live="polite"><strong>{filtered.length}</strong> {savedOnly ? `${t("results.savedWord")} ` : ""}{t("results.results")} {query && <span>{t("results.for")} “{query}”</span>}</p>
+                <label>{t("results.sort")}<select value={sort} onChange={(e) => setSort(e.target.value)}><option value="featured">{t("results.featured")}</option><option value="newest">{t("results.newest")}</option><option value="price-low">{t("results.low")}</option><option value="price-high">{t("results.high")}</option></select></label>
               </div>
               {savedOnly && <div className="active-filter"><Heart size={16} fill="currentColor" /> Showing saved listings <button type="button" onClick={() => setSavedOnly(false)}>Show all</button></div>}
               {listingsQuery.isLoading ? (
                 <div className="listing-grid" aria-label="Loading listings">{[1, 2, 3, 4, 5, 6].map((item) => <div className="listing-skeleton" key={item} />)}</div>
               ) : listingsQuery.isError ? (
-                <div className="empty-state"><h3>Inventory couldn't load</h3><p>Please check your connection and try again.</p><button type="button" className="primary-button" onClick={() => listingsQuery.refetch()}>Try again</button></div>
+                <div className="empty-state"><h3>{t("results.failTitle")}</h3><p>{t("results.failBody")}</p><button type="button" className="primary-button" onClick={() => listingsQuery.refetch()}>{t("results.retry")}</button></div>
               ) : filtered.length ? (
                 <div className="listing-grid">{filtered.map((listing) => <ListingCard key={listing.id} listing={listing} saved={favoriteIds.includes(listing.id)} onSave={saveListing} onOpen={setSelected} />)}</div>
               ) : (
-                <div className="empty-state"><Search size={38} /><h3>No exact matches</h3><p>Try another keyword or clear your filters to see more inventory.</p><button type="button" className="primary-button" onClick={clearFilters}>Clear filters</button></div>
+                <div className="empty-state"><Search size={38} /><h3>{t("results.emptyTitle")}</h3><p>{t("results.emptyBody")}</p><button type="button" className="primary-button" onClick={clearFilters}>{t("results.clear")}</button></div>
               )}
             </div>
           </div>
@@ -289,10 +307,10 @@ export default function Home() {
 
       <Dialog open={filtersOpen} onOpenChange={setFiltersOpen}>
         <DialogContent className="filter-dialog">
-          <DialogTitle>Filter inventory</DialogTitle>
-          <DialogDescription>Refine by category, price, condition and location.</DialogDescription>
+          <DialogTitle>{t("results.filterTitle")}</DialogTitle>
+          <DialogDescription>{t("results.filterHelp")}</DialogDescription>
           <FilterPanel filters={filters} onChange={setFilters} onClear={clearFilters} />
-          <button type="button" className="primary-button" onClick={() => setFiltersOpen(false)}>Show {filtered.length} results</button>
+          <button type="button" className="primary-button" onClick={() => setFiltersOpen(false)}>{t("results.show", { count: filtered.length })}</button>
         </DialogContent>
       </Dialog>
     </div>
