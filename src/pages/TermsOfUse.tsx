@@ -182,7 +182,8 @@ const sections: LegalSection[] = [
       <>
         <p>Questions about these terms? Get in touch:</p>
         <ul>
-        <li><strong>Email:</strong> <a href="mailto:privacy@desitrucktrader.com">privacy@desitrucktrader.com</a> or <a href="mailto:support@desitrucktrader.com">support@desitrucktrader.com</a> <mark className="legal-confirm">[CONFIRM]</mark></li>
+        <li><strong>Email:</strong> <a href="mailto:info@desitrucktrader.com">info@desitrucktrader.com</a>. Use this address for privacy, support and legal questions.</li>
+        <li>Desi Truck Trader, operated from British Columbia, Canada. The site is hosted on Railway. The desitrucktrader.com domain is registered with GoDaddy.</li>
         <li>All rights reserved. Desi Truck Trader.</li>
         </ul>
       </>
@@ -246,7 +247,7 @@ export default function TermsOfUse() {
       sections={[...translated, countries, prices]}
       closing={(
         <>
-          <p>Effective date: December 2026.</p>
+          <p>Last updated: December 10, 2026.</p>
         </>
       )}
     />
