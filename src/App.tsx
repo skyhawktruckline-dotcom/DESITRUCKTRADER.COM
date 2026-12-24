@@ -8,6 +8,8 @@ import PostListing from "./pages/PostListing"
 import Dashboard from "./pages/Dashboard"
 import PrivacyPolicy from "./pages/PrivacyPolicy"
 import TermsOfUse from "./pages/TermsOfUse"
+import AccountDeletion from "./pages/AccountDeletion"
+import DataDeletion from "./pages/DataDeletion"
 import PartsDirectory from "./pages/PartsDirectory"
 import BusinessStorefront from "./pages/BusinessStorefront"
 import Advertise from "./pages/Advertise"
@@ -24,6 +26,10 @@ export default function App() {
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/privacy" element={<PrivacyPolicy />} />
       <Route path="/terms" element={<TermsOfUse />} />
+      <Route path="/delete-account" element={<AccountDeletion />} />
+      <Route path="/account-deletion" element={<AccountDeletion />} />
+      <Route path="/delete-data" element={<DataDeletion />} />
+      <Route path="/data-deletion" element={<DataDeletion />} />
       <Route path="/parts" element={<PartsDirectory />} />
       <Route path="/business/:slug" element={<BusinessStorefront />} />
       <Route path="/advertise" element={<Advertise />} />

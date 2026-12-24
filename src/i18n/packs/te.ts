@@ -132,6 +132,8 @@ export const te: MessagePack = {
   "footer.dashboard": "విక్రేత పలక",
   "footer.privacy": "గోప్యతా విధానం",
   "footer.terms": "వాడుక నియమాలు",
+  "footer.deleteAccount": "ఖాతా తొలగింపు",
+  "footer.deleteData": "డేటా తొలగింపు",
   "footer.loads": "సరుకు రవాణా: Desi Loads",
   "footer.vin": "ఉచిత VIN తనిఖీ: AutoTrace",
   "footer.priceNote": "ప్రకటన ధరలను విక్రేతలు నిర్ణయిస్తారు. మార్పిడులు సుమారు.",

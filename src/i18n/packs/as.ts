@@ -132,6 +132,8 @@ export const as: MessagePack = {
   "footer.dashboard": "বিক্ৰেতাৰ ডেছব'ৰ্ড",
   "footer.privacy": "গোপনীয়তা নীতি",
   "footer.terms": "ব্যৱহাৰৰ চৰ্ত",
+  "footer.deleteAccount": "একাউণ্ট মচি পেলোৱা",
+  "footer.deleteData": "তথ্য মচি পেলোৱা",
   "footer.loads": "মালৰ বোজা: Desi Loads",
   "footer.vin": "বিনামূলীয়া VIN পৰীক্ষা: AutoTrace",
   "footer.priceNote": "বিজ্ঞাপনৰ দাম বিক্ৰেতাই ঠিক কৰে। ৰূপান্তৰ আনুমানিক।",

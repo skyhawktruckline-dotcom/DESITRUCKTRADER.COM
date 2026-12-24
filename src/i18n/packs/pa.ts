@@ -132,6 +132,8 @@ export const pa: MessagePack = {
   "footer.dashboard": "ਵਿਕਰੇਤਾ ਡੈਸ਼ਬੋਰਡ",
   "footer.privacy": "ਪਰਦੇਦਾਰੀ ਨੀਤੀ",
   "footer.terms": "ਵਰਤੋਂ ਦੀਆਂ ਸ਼ਰਤਾਂ",
+  "footer.deleteAccount": "ਖਾਤਾ ਮਿਟਾਉਣਾ",
+  "footer.deleteData": "ਡਾਟਾ ਮਿਟਾਉਣਾ",
   "footer.loads": "ਮਾਲ ਢੋਆ: Desi Loads",
   "footer.vin": "ਮੁਫ਼ਤ VIN ਜਾਂਚ: AutoTrace",
   "footer.priceNote": "ਇਸ਼ਤਿਹਾਰ ਦੀਆਂ ਕੀਮਤਾਂ ਵਿਕਰੇਤਾ ਤੈਅ ਕਰਦੇ ਹਨ। ਬਦਲਾਅ ਅੰਦਾਜ਼ਨ ਹਨ।",

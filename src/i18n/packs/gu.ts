@@ -132,6 +132,8 @@ export const gu: MessagePack = {
   "footer.dashboard": "વિક્રેતા ડૅશબોર્ડ",
   "footer.privacy": "ગોપનીયતા નીતિ",
   "footer.terms": "ઉપયોગની શરતો",
+  "footer.deleteAccount": "એકાઉન્ટ કાઢી નાખવું",
+  "footer.deleteData": "ડેટા કાઢી નાખવો",
   "footer.loads": "માલ ઢોવાણ: Desi Loads",
   "footer.vin": "મફત VIN તપાસ: AutoTrace",
   "footer.priceNote": "જાહેરાતની કિંમતો વિક્રેતા નક્કી કરે છે. રૂપાંતર અંદાજિત છે.",

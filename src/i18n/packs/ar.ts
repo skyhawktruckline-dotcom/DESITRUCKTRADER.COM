@@ -132,6 +132,8 @@ export const ar: MessagePack = {
   "footer.dashboard": "لوحة البائع",
   "footer.privacy": "سياسة الخصوصية",
   "footer.terms": "شروط الاستخدام",
+  "footer.deleteAccount": "حذف الحساب",
+  "footer.deleteData": "حذف البيانات",
   "footer.loads": "حمولات الشحن: Desi Loads",
   "footer.vin": "فحص VIN مجاني: AutoTrace",
   "footer.priceNote": "البائعون يحددون أسعار الإعلانات. التحويلات تقريبية.",
