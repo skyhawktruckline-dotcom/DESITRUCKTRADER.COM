@@ -132,6 +132,8 @@ export const odia: MessagePack = {
   "footer.dashboard": "ବିକ୍ରେତା ଫଳକ",
   "footer.privacy": "ଗୋପନୀୟତା ନୀତି",
   "footer.terms": "ବ୍ୟବହାର ସର୍ତ୍ତ",
+  "footer.deleteAccount": "ଆକାଉଣ୍ଟ ବିଲୋପ",
+  "footer.deleteData": "ତଥ୍ୟ ବିଲୋପ",
   "footer.loads": "ମାଲ ବୋଝ: Desi Loads",
   "footer.vin": "ମାଗଣା VIN ଯାଞ୍ଚ: AutoTrace",
   "footer.priceNote": "ବିଜ୍ଞାପନ ଦାମ ବିକ୍ରେତା ଠିକ୍ କରନ୍ତି। ରୂପାନ୍ତର ଆନୁମାନିକ।",

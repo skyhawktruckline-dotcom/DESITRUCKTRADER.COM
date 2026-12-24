@@ -130,6 +130,8 @@ export const en = {
   "footer.dashboard": "Seller dashboard",
   "footer.privacy": "Privacy Policy",
   "footer.terms": "Terms of Use",
+  "footer.deleteAccount": "Account Deletion",
+  "footer.deleteData": "Data Deletion",
   "footer.loads": "Freight loads: Desi Loads",
   "footer.vin": "Free VIN check: AutoTrace",
   "footer.priceNote": "Listing prices are set by sellers. Conversions are approximate.",

@@ -132,6 +132,8 @@ export const kn: MessagePack = {
   "footer.dashboard": "ಮಾರಾಟಗಾರರ ಫಲಕ",
   "footer.privacy": "ಗೌಪ್ಯತೆ ನೀತಿ",
   "footer.terms": "ಬಳಕೆಯ ನಿಯಮಗಳು",
+  "footer.deleteAccount": "ಖಾತೆ ಅಳಿಸುವಿಕೆ",
+  "footer.deleteData": "ಡೇಟಾ ಅಳಿಸುವಿಕೆ",
   "footer.loads": "ಸರಕು ಹೊರೆಗಳು: Desi Loads",
   "footer.vin": "ಉಚಿತ VIN ಪರಿಶೀಲನೆ: AutoTrace",
   "footer.priceNote": "ಜಾಹೀರಾತು ಬೆಲೆಗಳನ್ನು ಮಾರಾಟಗಾರರು ನಿಗದಿಪಡಿಸುತ್ತಾರೆ. ಪರಿವರ್ತನೆಗಳು ಅಂದಾಜು.",

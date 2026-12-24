@@ -132,6 +132,8 @@ export const kok: MessagePack = {
   "footer.dashboard": "विकप्याचें फळक",
   "footer.privacy": "गुप्तताय धोरण",
   "footer.terms": "वापराच्यो अटी",
+  "footer.deleteAccount": "खातें काडून उडोवप",
+  "footer.deleteData": "डेटा काडून उडोवप",
   "footer.loads": "माल ढोवप: Desi Loads",
   "footer.vin": "फुकट VIN तपासणी: AutoTrace",
   "footer.priceNote": "जाहिरातींच्यो किंमती विकपी थारायतात. रुपांतर अंदाजीत आसात.",

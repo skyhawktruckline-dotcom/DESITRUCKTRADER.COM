@@ -132,6 +132,8 @@ export const ur: MessagePack = {
   "footer.dashboard": "فروخت کنندہ کا تختہ",
   "footer.privacy": "رازداری کی پالیسی",
   "footer.terms": "استعمال کی شرائط",
+  "footer.deleteAccount": "اکاؤنٹ حذف کرنا",
+  "footer.deleteData": "ڈیٹا حذف کرنا",
   "footer.loads": "مال برداری: Desi Loads",
   "footer.vin": "مفت VIN جانچ: AutoTrace",
   "footer.priceNote": "اشتہار کی قیمتیں فروخت کنندہ طے کرتے ہیں۔ تبدیلی تخمینی ہے۔",

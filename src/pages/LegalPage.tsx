@@ -20,10 +20,15 @@ type Props = {
   intro: ReactNode;
   sections: LegalSection[];
   closing?: ReactNode;
+  updated?: string;
 };
 
-export function LegalPage({ eyebrow, title, intro, sections, closing }: Props) {
+export function LegalPage({ eyebrow, title, intro, sections, closing, updated = "December 10, 2026" }: Props) {
   const { hash, pathname } = useLocation();
+
+  useEffect(() => {
+    document.title = `${title} | Desi Truck Trader`;
+  }, [title]);
 
   // Scroll to the section in the URL (#...), or to the top when the page opens.
   useEffect(() => {
@@ -56,7 +61,7 @@ export function LegalPage({ eyebrow, title, intro, sections, closing }: Props) {
             <h1 id="legal-title">{title}</h1>
             <p className="legal-meta">
               <span>Desi Truck Trader (desitrucktrader.com)</span>
-              <span>Last updated: December 10, 2026</span>
+              <span>Last updated: {updated}</span>
             </p>
             <div className="legal-intro">{intro}</div>
           </div>

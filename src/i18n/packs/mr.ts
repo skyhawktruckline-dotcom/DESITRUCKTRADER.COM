@@ -132,6 +132,8 @@ export const mr: MessagePack = {
   "footer.dashboard": "विक्रेता डॅशबोर्ड",
   "footer.privacy": "गोपनीयता धोरण",
   "footer.terms": "वापराच्या अटी",
+  "footer.deleteAccount": "खाते हटवणे",
+  "footer.deleteData": "डेटा हटवणे",
   "footer.loads": "मालवाहतूक: Desi Loads",
   "footer.vin": "मोफत VIN तपासणी: AutoTrace",
   "footer.priceNote": "जाहिरातींच्या किंमती विक्रेते ठरवतात. रूपांतरे अंदाजे आहेत.",

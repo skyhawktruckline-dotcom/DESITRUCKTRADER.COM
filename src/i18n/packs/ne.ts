@@ -132,6 +132,8 @@ export const ne: MessagePack = {
   "footer.dashboard": "बिक्रेता फलक",
   "footer.privacy": "गोपनीयता नीति",
   "footer.terms": "प्रयोगका सर्तहरू",
+  "footer.deleteAccount": "खाता मेटाउने",
+  "footer.deleteData": "डाटा मेटाउने",
   "footer.loads": "माल ढुवानी: Desi Loads",
   "footer.vin": "निःशुल्क VIN जाँच: AutoTrace",
   "footer.priceNote": "विज्ञापनका मूल्य बिक्रेताले तोक्छन्। रूपान्तरण अनुमानित हुन्।",

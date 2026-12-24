@@ -132,6 +132,8 @@ export const ta: MessagePack = {
   "footer.dashboard": "விற்பனையாளர் பலகை",
   "footer.privacy": "தனியுரிமைக் கொள்கை",
   "footer.terms": "பயன்பாட்டு விதிகள்",
+  "footer.deleteAccount": "கணக்கை நீக்குதல்",
+  "footer.deleteData": "தரவை நீக்குதல்",
   "footer.loads": "சரக்கு சுமைகள்: Desi Loads",
   "footer.vin": "இலவச VIN சரிபார்ப்பு: AutoTrace",
   "footer.priceNote": "விளம்பர விலைகளை விற்பனையாளர்கள் நிர்ணயிக்கிறார்கள். மாற்றங்கள் தோராயமானவை.",

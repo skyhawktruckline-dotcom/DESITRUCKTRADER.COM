@@ -190,6 +190,32 @@ const sections: LegalSection[] = [
       </>
     ),
   },
+  {
+    id: "10-account-deletion",
+    toc: "Account deletion",
+    heading: "10. Account deletion",
+    body: (
+      <>
+        <p>You can ask Desi Truck Trader to delete your account and the data connected to it at any time. A separate page with the same instructions is at <Link to="/delete-account">desitrucktrader.com/delete-account</Link>.</p>
+        <p><strong>How to request it.</strong> Email <a href="mailto:info@desitrucktrader.com">info@desitrucktrader.com</a> from the email address registered to your account, with the subject "Delete my account". You can also contact us from your account in the Desi Truck Trader app or on the website. We may ask you to confirm that the request comes from the account holder.</p>
+        <p><strong>What is deleted.</strong> Your account profile (name, email address, phone number and password record), your listings and the photos uploaded with them, your saved listings, messages and contact or price requests you sent through Desi Truck Trader, and your business storefront profile if you have one.</p>
+        <p><strong>What we may keep.</strong> We may keep some records for longer only where the law requires it, for example payment and billing records kept for tax and accounting purposes. A copy may remain in routine backups until that backup's normal cycle removes it.</p>
+        <p><strong>How long it takes.</strong> We complete account deletion requests within 30 days of receiving the request.</p>
+      </>
+    ),
+  },
+  {
+    id: "11-data-deletion",
+    toc: "Data deletion",
+    heading: "11. Data deletion",
+    body: (
+      <>
+        <p>You can ask Desi Truck Trader to delete specific data without deleting your account. A separate page with the same instructions is at <Link to="/delete-data">desitrucktrader.com/delete-data</Link>.</p>
+        <p><strong>How to request it.</strong> Email <a href="mailto:info@desitrucktrader.com">info@desitrucktrader.com</a> from the email address registered to your account, with the subject "Delete my data", and tell us which data you want deleted. This can include one or more listings, photos you uploaded, contact information such as your phone number or email address, and messages or requests you sent through Desi Truck Trader.</p>
+        <p><strong>How long it takes.</strong> We complete data deletion requests within 30 days of receiving the request. Your account stays open unless you ask us to delete it (section 10).</p>
+      </>
+    ),
+  },
 ];
 
 export default function PrivacyPolicy() {
@@ -197,6 +223,7 @@ export default function PrivacyPolicy() {
     <LegalPage
       eyebrow="Your privacy"
       title="Privacy Policy"
+      updated="December 24, 2026"
       intro={(
         <>
           <p>Desi Truck Trader is a marketplace for commercial trucks, cars and light vehicles, farm vehicles, and truck parts and accessories. We operate from British Columbia, Canada. We serve buyers and sellers in 34 markets: Canada, the United States, the United Kingdom, the European Union (including Ireland), India, the United Arab Emirates, Australia, and New Zealand.</p>
@@ -206,7 +233,7 @@ export default function PrivacyPolicy() {
       sections={sections}
       closing={(
         <>
-          <p>Last updated: December 10, 2026. If we change this policy, we'll post the new version here with a new date.</p>
+          <p>Last updated: December 24, 2026. If we change this policy, we'll post the new version here with a new date.</p>
         </>
       )}
     />

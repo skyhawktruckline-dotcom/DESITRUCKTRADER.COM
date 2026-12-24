@@ -132,6 +132,8 @@ export const bn: MessagePack = {
   "footer.dashboard": "বিক্রেতার ড্যাশবোর্ড",
   "footer.privacy": "গোপনীয়তা নীতি",
   "footer.terms": "ব্যবহারের শর্ত",
+  "footer.deleteAccount": "অ্যাকাউন্ট মুছে ফেলা",
+  "footer.deleteData": "ডেটা মুছে ফেলা",
   "footer.loads": "মালবাহী বোঝা: Desi Loads",
   "footer.vin": "বিনামূল্যে VIN যাচাই: AutoTrace",
   "footer.priceNote": "বিজ্ঞাপনের দাম বিক্রেতারা ঠিক করেন। রূপান্তর আনুমানিক।",

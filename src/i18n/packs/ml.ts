@@ -132,6 +132,8 @@ export const ml: MessagePack = {
   "footer.dashboard": "വിൽപ്പനക്കാരന്റെ പാനൽ",
   "footer.privacy": "സ്വകാര്യതാ നയം",
   "footer.terms": "ഉപയോഗ നിബന്ധനകൾ",
+  "footer.deleteAccount": "അക്കൗണ്ട് ഇല്ലാതാക്കൽ",
+  "footer.deleteData": "ഡാറ്റ ഇല്ലാതാക്കൽ",
   "footer.loads": "ചരക്ക് ലോഡുകൾ: Desi Loads",
   "footer.vin": "സൗജന്യ VIN പരിശോധന: AutoTrace",
   "footer.priceNote": "പരസ്യ വിലകൾ വിൽപ്പനക്കാർ നിശ്ചയിക്കുന്നു. പരിവർത്തനങ്ങൾ ഏകദേശമാണ്.",

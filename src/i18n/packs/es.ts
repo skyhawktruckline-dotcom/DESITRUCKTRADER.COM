@@ -132,6 +132,8 @@ export const es: MessagePack = {
   "footer.dashboard": "Panel del vendedor",
   "footer.privacy": "Política de privacidad",
   "footer.terms": "Condiciones de uso",
+  "footer.deleteAccount": "Eliminación de la cuenta",
+  "footer.deleteData": "Eliminación de datos",
   "footer.loads": "Cargas de flete: Desi Loads",
   "footer.vin": "Comprobación VIN gratuita: AutoTrace",
   "footer.priceNote": "Los vendedores fijan los precios de los anuncios. Las conversiones son aproximadas.",
